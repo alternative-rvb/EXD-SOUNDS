@@ -5,7 +5,6 @@
     decouper.py paroles <video.mp4> <langue> <titre> # paroles.txt tire des sous-titres, a relire
     decouper.py caler <audio> <langue> <titre>        # ecrit <langue>/<titre>/decoupage.json
     decouper.py couper <langue>/<titre> [<audio>]     # coupe d'apres decoupage.json
-    decouper.py corriger <corrections.json>           # applique les coupes ajustees dans lecteur.html
     decouper.py servir                                # lecteur sur http://localhost:8766, avec rognage
     decouper.py index                                 # regenere lecteur.html et strudel.json
 
@@ -187,17 +186,6 @@ def appliquer(c, titres):
 
 def enregistrer(dossier, d):
     (dossier / "decoupage.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-
-
-def corriger(fichier):
-    """Applique les coupes exportees par le lecteur, puis recoupe les titres touches."""
-    titres = {}
-    for c in json.loads(Path(fichier).read_text(encoding="utf-8")):
-        appliquer(c, titres)
-    for titre, d in titres.items():
-        enregistrer(RACINE / titre, d)
-        couper(titre)
-    index()
 
 
 def rogner(c):
@@ -397,4 +385,4 @@ def index():
 
 
 if __name__ == "__main__":
-    {"paroles": paroles, "voix": voix, "caler": caler, "couper": couper, "corriger": corriger, "servir": servir, "index": index}[sys.argv[1]](*sys.argv[2:])
+    {"paroles": paroles, "voix": voix, "caler": caler, "couper": couper, "servir": servir, "index": index}[sys.argv[1]](*sys.argv[2:])

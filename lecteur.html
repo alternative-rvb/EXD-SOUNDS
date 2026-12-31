@@ -173,7 +173,6 @@
       <button id="annuler">Annuler</button>
       <button id="rogner">Enregistrer</button>
       <button id="rogner-sous">Enregistrer sous…</button>
-      <button id="exporter">Exporter les corrections</button>
     </div>
   </div>
   <div id="infos" hidden>
@@ -413,7 +412,7 @@ function cheminComplet(fichier) {
   if (u.host) return `\\\\${u.host}${chemin.replaceAll("/", "\\")}`;
   return /^\/[A-Za-z]:/.test(chemin) ? chemin.slice(1).replaceAll("/", "\\") : chemin;
 }
-// SECTION: ajustement des coupes, à exporter pour decouper.py corriger
+// SECTION: ajustement des coupes, avec decouper.py servir
 const apercu = new Audio(), plage = $("plage"), zone = plage.querySelector("canvas"), poignees = [...plage.querySelectorAll("[data-bord]")];
 // NOTE: rogner écrit sur le disque, possible seulement avec decouper.py servir
 const SERVI = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -429,8 +428,9 @@ for (const t of TITRES) for (const sons of Object.values(t.sons)) for (const s o
 }
 function montrerCoupe() {
   apercu.pause();
-  $("coupe").hidden = !courant.coupe;
-  if (!courant.coupe) return;
+  // NOTE: la version double-clic reste un simple lecteur, sans éditeur de coupe
+  $("coupe").hidden = !SERVI || !courant.coupe;
+  if ($("coupe").hidden) return;
   const c = bornes(courant);
   // NOTE: la zone affichée ne bouge pas pendant qu'on tire une poignée
   fenetre = [Math.max(0, Math.min(c[0], courant.coupe[0]) - 1), Math.min(duree(), Math.max(c[1], courant.coupe[1]) + 1)];
@@ -470,17 +470,13 @@ function dessinerCoupe() {
     p.ariaValueMax = fenetre[1].toFixed(2);
   });
   $("coupe").querySelector("output").textContent = `${c[0].toFixed(2)} à ${c[1].toFixed(2)} s, durée ${(c[1] - c[0]).toFixed(2)} s`;
-  const modifie = !!reglages.coupes[courant.fichier], n = Object.keys(reglages.coupes).length;
+  const modifie = !!reglages.coupes[courant.fichier];
   $("annuler").disabled = !modifie;
   // NOTE: l'audio complet sert de source, on peut seulement en tirer un nouveau son
-  $("rogner").hidden = !SERVI || courant.sorte === "complet";
+  $("rogner").hidden = courant.sorte === "complet";
   $("rogner").disabled = !modifie || enCours;
   $("rogner").textContent = enCours ? "Enregistrement…" : "Enregistrer";
-  $("rogner-sous").hidden = !SERVI;
   $("rogner-sous").disabled = enCours;
-  $("exporter").hidden = SERVI || !n || courant.sorte === "complet";
-  if (!SERVI) $("coupe").querySelector("output").textContent += ". Pour enregistrer: decouper.py servir, puis http://localhost:8766/lecteur.html";
-  $("exporter").textContent = `Exporter les corrections (${n})`;
 }
 // NOTE: sans argument, la sélection; depuis la règle, du point cliqué à la fin de la sélection ou de la zone
 function essayer(depuis) {
@@ -571,12 +567,6 @@ $("rogner-sous").onclick = () => {
   const nom = prompt("Nom du nouveau son", courant.fichier.split("/").pop().replace(/\.\w+$/, "") + "-coupe");
   if (nom?.trim()) enregistrer(nom.trim());
 };
-$("exporter").onclick = () => {
-  const liste = Object.entries(reglages.coupes).map(([fichier, [debut, fin]]) => ({ fichier, debut, fin }));
-  const lien = element("a", { href: URL.createObjectURL(new Blob([JSON.stringify(liste, null, 1)], { type: "application/json" })), download: "corrections.json" });
-  lien.click();
-};
-
 // SECTION: navigation par dossiers et fil d'Ariane
 let dossier = null; // chemin de la page de dossier affichée, null quand un son est affiché
 const cheminDe = s => [...(s.racine.langue ? [s.racine.langue] : []), s.racine, ...(s.racine.local && s.sorte === "sons" ? [] : s.sorte.split("/"))];
