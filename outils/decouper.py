@@ -6,6 +6,7 @@
     decouper.py caler <audio> <langue> <titre>        # ecrit <langue>/<titre>/decoupage.json
     decouper.py couper <langue>/<titre> [<audio>]     # coupe d'apres decoupage.json
     decouper.py corriger <corrections.json>           # applique les coupes ajustees dans lecteur.html
+    decouper.py servir                                # lecteur sur http://localhost:8766, avec rognage
     decouper.py index                                 # regenere lecteur.html et strudel.json
 
 Les paroles exactes sont lues dans <langue>/<titre>/paroles.txt (une phrase par ligne).
@@ -131,6 +132,12 @@ def extrait(son, debut, fin):
     return morceau
 
 
+def bornes_phrase(d, i):
+    """Coupe d'une phrase: celle reglee a la main, sinon du premier au dernier mot."""
+    mots = [m for m in d["mots"] if m["ligne"] == i]
+    return d.get("phrases", {}).get(str(i)) or [mots[0]["debut"], mots[-1]["fin"]]
+
+
 def couper(titre, audio=None):
     dossier = RACINE / titre
     d = json.loads((dossier / "decoupage.json").read_text(encoding="utf-8"))
@@ -142,29 +149,156 @@ def couper(titre, audio=None):
         for vieux in (dossier / sorte).glob("*.*"):
             vieux.unlink()
     for i, ligne in enumerate(d["lignes"]):
-        mots = [m for m in d["mots"] if m["ligne"] == i]
-        if mots:
-            ecrire(extrait(son, mots[0]["debut"], mots[-1]["fin"]), dossier / "phrases" / f"{i + 1:02d}_{simple(ligne)[:40]}")
+        if any(m["ligne"] == i for m in d["mots"]):
+            ecrire(extrait(son, *bornes_phrase(d, i)), dossier / "phrases" / f"{i + 1:02d}_{simple(ligne)[:40]}")
     for k, m in enumerate(d["mots"]):
         ecrire(extrait(son, m["debut"], m["fin"]), dossier / "mots" / f"{k + 1:03d}_{simple(m['mot'])}")
+    for nom, coupe in d.get("extraits", {}).items():
+        ecrire(extrait(son, *coupe), dossier / "extraits" / nom)
     print(dossier.name, "coupe")
 
 
+def titre_de(fichier):
+    chemin = Path(fichier)
+    dossier = (RACINE / chemin.parts[-4] / chemin.parts[-3]).resolve()
+    assert dossier.parent.parent == RACINE and chemin.parts[-2] in ("complet", "phrases", "mots", "extraits"), fichier
+    return dossier
+
+
+def appliquer(c, titres):
+    """Reporte une coupe {fichier, debut, fin} dans le decoupage de son titre, pour ce son seul."""
+    chemin = Path(c["fichier"])
+    dossier, sorte = titre_de(chemin), chemin.parts[-2]
+    assert sorte != "complet", "l'audio complet ne s'ecrase pas"
+    d = titres.setdefault(f"{dossier.parent.name}/{dossier.name}", json.loads((dossier / "decoupage.json").read_text(encoding="utf-8")))
+    debut, fin = round(float(c["debut"]), 3), round(float(c["fin"]), 3)
+    assert 0 <= debut and fin - debut >= 0.02, "coupe vide"
+    if sorte == "extraits":
+        d.setdefault("extraits", {})[chemin.stem] = [debut, fin]
+        return dossier, d, dossier / sorte / chemin.stem, [debut, fin]
+    n = int(chemin.name.split("_")[0]) - 1
+    if sorte == "mots":
+        d["mots"][n].update(debut=debut, fin=fin)
+    else:
+        d.setdefault("phrases", {})[str(n)] = [debut, fin]
+    wav = next((dossier / sorte).glob(f"{n + 1:0{2 if sorte == 'phrases' else 3}d}_*.wav"))
+    return dossier, d, wav.with_suffix(""), [debut, fin]
+
+
+def enregistrer(dossier, d):
+    (dossier / "decoupage.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def corriger(fichier):
-    """Reporte dans decoupage.json les coupes exportees par le lecteur, puis recoupe."""
+    """Applique les coupes exportees par le lecteur, puis recoupe les titres touches."""
     titres = {}
     for c in json.loads(Path(fichier).read_text(encoding="utf-8")):
-        chemin = Path(c["fichier"])
-        titre, sorte, n = chemin.parts[-4] + "/" + chemin.parts[-3], chemin.parts[-2], int(chemin.name.split("_")[0]) - 1
-        dossier = (RACINE / titre).resolve()
-        assert dossier.parent.parent == RACINE and sorte in ("phrases", "mots"), c["fichier"]
-        d = titres.setdefault(titre, json.loads((dossier / "decoupage.json").read_text(encoding="utf-8")))
-        mots = [d["mots"][n]] if sorte == "mots" else [m for m in d["mots"] if m["ligne"] == n]
-        mots[0]["debut"], mots[-1]["fin"] = round(float(c["debut"]), 3), round(float(c["fin"]), 3)
+        appliquer(c, titres)
     for titre, d in titres.items():
-        (RACINE / titre / "decoupage.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        enregistrer(RACINE / titre, d)
         couper(titre)
     index()
+
+
+def rogner(c):
+    """Reecrit le son touche, ou en cree un dans extraits/ si un nom est donne."""
+    if "nom" in c:
+        nom = simple(c["nom"])[:60]
+        assert nom, "nom vide"
+        base = titre_de(c["fichier"]) / "extraits" / nom
+        if base.with_suffix(".wav").exists():
+            raise FileExistsError(nom)
+        c = {**c, "fichier": base.with_suffix(".mp3").as_posix()}
+    dossier, d, base, coupe = appliquer(c, {})
+    morceau = extrait(lire(dossier / "complet" / f"{dossier.name}.wav"), *coupe)
+    assert len(morceau) > R // 100, "coupe hors du son"
+    ecrire(morceau, base)
+    enregistrer(dossier, d)
+    wav = base.with_suffix(".wav")
+    return {wav.with_suffix(".mp3").relative_to(RACINE).as_posix(): {"coupe": coupe, **spectre(wav)}}
+
+
+def servir(port="8766"):
+    """Sert le lecteur sur cet ordinateur seulement, pour rogner les sons depuis la page."""
+    import io, threading
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    verrou, perime = threading.Lock(), threading.Event()
+    hotes = {f"localhost:{port}", f"127.0.0.1:{port}"}
+
+    class Lecteur(SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Accept-Ranges", "bytes")
+            super().end_headers()
+
+        def send_head(self):
+            # NOTE: un autre nom d'hote qui pointe ici est refuse
+            if self.headers.get("Host") not in hotes:
+                return self.send_error(403)
+            # NOTE: sans les requetes partielles, le navigateur ne peut pas se placer dans un son
+            plage = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
+            chemin = Path(self.translate_path(self.path))
+            if not plage or not chemin.is_file():
+                return super().send_head()
+            data = chemin.read_bytes()
+            debut, fin = int(plage[1]), min(int(plage[2] or len(data) - 1), len(data) - 1)
+            if debut > fin:
+                return self.send_error(416)
+            self.send_response(206)
+            self.send_header("Content-Type", self.guess_type(str(chemin)))
+            self.send_header("Content-Range", f"bytes {debut}-{fin}/{len(data)}")
+            self.send_header("Content-Length", str(fin - debut + 1))
+            self.end_headers()
+            return io.BytesIO(data[debut:fin + 1])
+
+        def do_POST(self):
+            # NOTE: le type JSON empeche un autre site d'envoyer une coupe
+            if self.path != "/rogner" or self.headers.get("Host") not in hotes or self.headers.get("Content-Type") != "application/json":
+                return self.send_error(403)
+            try:
+                with verrou:
+                    neuf = rogner(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+            except FileExistsError:
+                return self.send_error(409)
+            except Exception as erreur:
+                print("coupe refusee:", erreur)
+                return self.send_error(400)
+            perime.set()
+            corps = json.dumps(neuf).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(corps)))
+            self.end_headers()
+            self.wfile.write(corps)
+
+    def regenerer():
+        while True:
+            perime.wait()
+            with verrou:
+                perime.clear()
+                page()
+
+    serveur = ThreadingHTTPServer(("127.0.0.1", int(port)), partial(Lecteur, directory=str(RACINE)))
+    threading.Thread(target=regenerer, daemon=True).start()
+    print(f"Lecteur sur http://localhost:{port}/lecteur.html (Ctrl+C pour arreter)", flush=True)
+    try:
+        serveur.serve_forever()
+    except KeyboardInterrupt:
+        with verrou:
+            if perime.is_set():
+                page()
+
+
+def enveloppe(wav):
+    """Crete toutes les 10 ms, pour dessiner la zone autour d'une coupe."""
+    son = np.abs(lire(wav, 1, 8000)[:, 0])
+    son = son[:len(son) // 80 * 80].reshape(-1, 80).max(1)
+    return base64.b64encode((son / (son.max() + 1e-9) * 255).astype(np.uint8).tobytes()).decode()
 
 
 def spectre(wav):
@@ -211,27 +345,35 @@ def page():
         phrases = [(i, l, [m for m in d["mots"] if m["ligne"] == i]) for i, l in enumerate(d["lignes"])]
         phrases = [(i, l, m) for i, l, m in phrases if m]
         sons, banques = {}, {}
-        for sorte in ("complet", "phrases", "mots"):
+        for sorte in ("complet", "phrases", "mots", "extraits"):
+            fichiers = sorted((dossier / sorte).glob("*.wav"))
+            if not fichiers:
+                continue
             textes = [l for _, l, _ in phrases] if sorte == "phrases" else [m["mot"] for m in d["mots"]]
             sons[sorte] = []
-            for n, wav in enumerate(sorted((dossier / sorte).glob("*.wav"))):
-                nom = dossier.name if sorte == "complet" else textes[n]
+            for n, wav in enumerate(fichiers):
+                nom = dossier.name if sorte == "complet" else wav.stem if sorte == "extraits" else textes[n]
                 s = {"num": "" if sorte == "complet" else n + 1, "nom": nom, "texte": "" if sorte == "complet" else nom,
                      "fichier": wav.with_suffix(".mp3").relative_to(RACINE).as_posix(), **spectre(wav)}
-                if sorte != "complet":
+                if sorte == "extraits":
+                    s["ligne"] = n
+                    if wav.stem in d.get("extraits", {}):
+                        s["coupe"] = d["extraits"][wav.stem]
+                elif sorte != "complet":
                     # NOTE: numero de phrase, donne la couleur des pads du buzzer
                     s["ligne"] = phrases[n][0] if sorte == "phrases" else d["mots"][n]["ligne"]
-                    bouts = phrases[n][2] if sorte == "phrases" else [d["mots"][n]]
-                    s["coupe"] = [bouts[0]["debut"], bouts[-1]["fin"]]
+                    s["coupe"] = bornes_phrase(d, phrases[n][0]) if sorte == "phrases" else [d["mots"][n]["debut"], d["mots"][n]["fin"]]
                 else:
-                    s["reperes"] = [[m[0]["debut"], m[-1]["fin"], l] for _, l, m in phrases]
+                    s["coupe"] = [0, s["duree"]]
+                    s["reperes"] = [[*bornes_phrase(d, i), l] for i, l, _ in phrases]
                 sons[sorte].append(s)
             # NOTE: n compte a partir de 0 dans Strudel
             banques[sorte] = [f"{cle}_{sorte}", 0]
         for sorte, liste in sons.items():
             for n, s in enumerate(liste):
                 s["banque"] = [banques[sorte][0], n]
-        titres.append({"id": dossier.name, "nom": dossier.name, "langue": dossier.parent.name, "sons": sons, "banques": {}})
+        titres.append({"id": dossier.name, "nom": dossier.name, "langue": dossier.parent.name, "sons": sons, "banques": {},
+                       "enveloppe": enveloppe(dossier / "complet" / f"{dossier.name}.wav")})
     gabarit = (RACINE / "outils" / "lecteur.html").read_text(encoding="utf-8")
     donnees = json.dumps(titres, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     (RACINE / "lecteur.html").write_text(gabarit.replace("/*DONNEES*/[]", donnees), encoding="utf-8")
@@ -245,7 +387,7 @@ def index():
     page()
     carte = {"_base": BASE}
     for dossier in sorted(p.parent for p in RACINE.glob("*/*/decoupage.json")):
-        for sorte in ("complet", "phrases", "mots"):
+        for sorte in ("complet", "phrases", "mots", "extraits"):
             fichiers = sorted((dossier / sorte).glob("*.mp3"))
             if fichiers:
                 cle = f"{dossier.parent.name}_{dossier.name}_{sorte}".replace("-", "_")
@@ -255,4 +397,4 @@ def index():
 
 
 if __name__ == "__main__":
-    {"paroles": paroles, "voix": voix, "caler": caler, "couper": couper, "corriger": corriger, "index": index}[sys.argv[1]](*sys.argv[2:])
+    {"paroles": paroles, "voix": voix, "caler": caler, "couper": couper, "corriger": corriger, "servir": servir, "index": index}[sys.argv[1]](*sys.argv[2:])

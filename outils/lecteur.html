@@ -46,9 +46,14 @@
   #pads .etoile:hover, #pads .etoile[aria-pressed="true"] { opacity: 1; }
   #pads .etoile[aria-pressed="true"] { color: #ffd257; }
   #pads .etoile[aria-pressed="true"] svg { fill: currentColor; }
-  #coupe { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; }
-  #coupe > span { display: flex; align-items: center; gap: .3rem; color: var(--doux); }
-  #coupe output { min-width: 4.5em; text-align: center; color: var(--texte); font-variant-numeric: tabular-nums; }
+  #coupe { display: flex; flex-direction: column; gap: .5rem; }
+  #plage { position: relative; height: 7.5rem; background: #07080a; border: 1px solid var(--trait); border-radius: 12px; touch-action: none; user-select: none; }
+  #plage canvas { border-radius: 12px; }
+  #plage button { position: absolute; top: 24px; bottom: 0; width: 1.1rem; margin-left: -.55rem; padding: 0; border: 0; border-radius: 4px; background: none; cursor: ew-resize; }
+  #plage button::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 1.5px); width: 3px; background: var(--accent); }
+  #plage button::after { content: ""; position: absolute; top: calc(50% - .8rem); left: .1rem; right: .1rem; height: 1.6rem; border-radius: 5px; background: var(--accent); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+  .actions output { color: var(--doux); font-variant-numeric: tabular-nums; margin-right: auto; }
   svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -.2em; }
   .icone { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; border-radius: 50%; background: none; border-color: transparent; color: var(--doux); font-size: 1.1rem; }
   .icone:hover { color: var(--texte); background: var(--panneau); border-color: var(--trait); }
@@ -157,11 +162,19 @@
     </div>
   </div>
   <div id="coupe" hidden>
-    <span>Début <button data-bord="0" data-pas="-0.02" aria-label="Début 20 ms plus tôt">-</button><output></output><button data-bord="0" data-pas="0.02" aria-label="Début 20 ms plus tard">+</button></span>
-    <span>Fin <button data-bord="1" data-pas="-0.02" aria-label="Fin 20 ms plus tôt">-</button><output></output><button data-bord="1" data-pas="0.02" aria-label="Fin 20 ms plus tard">+</button></span>
-    <button id="essayer">Écouter la coupe</button>
-    <button id="annuler">Annuler</button>
-    <button id="exporter">Exporter les corrections</button>
+    <div id="plage">
+      <canvas aria-label="Règle: cliquer pour écouter depuis un point. Forme d'onde: glisser pour choisir la partie à garder"></canvas>
+      <button role="slider" data-bord="0" aria-label="Début de la partie gardée"></button>
+      <button role="slider" data-bord="1" aria-label="Fin de la partie gardée"></button>
+    </div>
+    <div class="actions">
+      <output></output>
+      <button id="essayer">Écouter la sélection</button>
+      <button id="annuler">Annuler</button>
+      <button id="rogner">Enregistrer</button>
+      <button id="rogner-sous">Enregistrer sous…</button>
+      <button id="exporter">Exporter les corrections</button>
+    </div>
   </div>
   <div id="infos" hidden>
     <div id="l-nom"><span><svg aria-hidden="true"><use href="#i-fichier"/></svg> Nom</span><code></code><button class="icone" data-copie title="Copier: nom" aria-label="Copier: nom"><svg aria-hidden="true"><use href="#i-copier"/></svg></button></div>
@@ -401,9 +414,14 @@ function cheminComplet(fichier) {
   return /^\/[A-Za-z]:/.test(chemin) ? chemin.slice(1).replaceAll("/", "\\") : chemin;
 }
 // SECTION: ajustement des coupes, à exporter pour decouper.py corriger
-const apercu = new Audio();
-let arretApercu = 0;
+const apercu = new Audio(), plage = $("plage"), zone = plage.querySelector("canvas"), poignees = [...plage.querySelectorAll("[data-bord]")];
+// NOTE: rogner écrit sur le disque, possible seulement avec decouper.py servir
+const SERVI = ["localhost", "127.0.0.1"].includes(location.hostname);
+const REGLE = 24;
+let arretApercu = 0, fenetre = [0, 1], enCours = false;
 const bornes = s => reglages.coupes[s.fichier] || s.coupe;
+const enveloppeDe = t => t.octets ||= octets(t.enveloppe);
+const duree = () => enveloppeDe(courant.racine).length / 100;
 // NOTE: une correction déjà appliquée par le script est oubliée
 for (const t of TITRES) for (const sons of Object.values(t.sons)) for (const s of sons) {
   const c = reglages.coupes[s.fichier];
@@ -413,33 +431,146 @@ function montrerCoupe() {
   apercu.pause();
   $("coupe").hidden = !courant.coupe;
   if (!courant.coupe) return;
-  bornes(courant).forEach((v, i) => $("coupe").querySelectorAll("output")[i].textContent = v.toFixed(2) + " s");
-  const n = Object.keys(reglages.coupes).length;
-  $("annuler").disabled = !reglages.coupes[courant.fichier];
-  $("exporter").disabled = !n;
+  const c = bornes(courant);
+  // NOTE: la zone affichée ne bouge pas pendant qu'on tire une poignée
+  fenetre = [Math.max(0, Math.min(c[0], courant.coupe[0]) - 1), Math.min(duree(), Math.max(c[1], courant.coupe[1]) + 1)];
+  dessinerCoupe();
+}
+function dessinerCoupe() {
+  if (!courant?.coupe || $("coupe").hidden) return;
+  const l = zone.clientWidth, h = zone.clientHeight, r = devicePixelRatio, ctx = zone.getContext("2d");
+  if (!l) return;
+  zone.width = Math.round(l * r); zone.height = Math.round(h * r);
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+  const env = enveloppeDe(courant.racine), c = bornes(courant), etendue = fenetre[1] - fenetre[0];
+  const x = t => (t - fenetre[0]) / etendue * l;
+  // NOTE: la règle en haut lance la lecture, la forme d'onde en dessous sert à sélectionner
+  ctx.fillStyle = "#15181d";
+  ctx.fillRect(0, 0, l, REGLE);
+  const pas = [.1, .2, .5, 1, 2, 5, 10, 30].find(v => v / etendue * l >= 55) || 60;
+  ctx.font = "11px system-ui";
+  for (let k = Math.ceil(fenetre[0] / pas * 5); k * pas / 5 <= fenetre[1]; k++) {
+    const t = k * pas / 5, grand = k % 5 === 0;
+    ctx.fillStyle = grand ? "#8b929d" : "#46505c";
+    ctx.fillRect(x(t), REGLE - (grand ? 9 : 4), 1, grand ? 9 : 4);
+    if (grand) ctx.fillText(`${+t.toFixed(1)} s`, x(t) + 3, 11);
+  }
+  ctx.fillStyle = "rgba(76, 194, 255, .13)";
+  ctx.fillRect(x(c[0]), REGLE, x(c[1]) - x(c[0]), h - REGLE);
+  for (let i = 0; i < l; i += 3) {
+    const t = fenetre[0] + i / l * etendue, a = (env[Math.floor(t * 100)] || 0) / 255 * (h - REGLE) * .9;
+    ctx.fillStyle = t >= c[0] && t <= c[1] ? "#4cc2ff" : "#46505c";
+    ctx.fillRect(i, REGLE + (h - REGLE - a) / 2, 2, Math.max(1, a));
+  }
+  if (!apercu.paused) { ctx.fillStyle = "#fff"; ctx.fillRect(x(apercu.currentTime), 0, 1.5, h); }
+  poignees.forEach((p, i) => {
+    p.style.left = x(c[i]) / l * 100 + "%";
+    p.ariaValueNow = c[i].toFixed(2);
+    p.ariaValueMin = fenetre[0].toFixed(2);
+    p.ariaValueMax = fenetre[1].toFixed(2);
+  });
+  $("coupe").querySelector("output").textContent = `${c[0].toFixed(2)} à ${c[1].toFixed(2)} s, durée ${(c[1] - c[0]).toFixed(2)} s`;
+  const modifie = !!reglages.coupes[courant.fichier], n = Object.keys(reglages.coupes).length;
+  $("annuler").disabled = !modifie;
+  // NOTE: l'audio complet sert de source, on peut seulement en tirer un nouveau son
+  $("rogner").hidden = !SERVI || courant.sorte === "complet";
+  $("rogner").disabled = !modifie || enCours;
+  $("rogner").textContent = enCours ? "Enregistrement…" : "Enregistrer";
+  $("rogner-sous").hidden = !SERVI;
+  $("rogner-sous").disabled = enCours;
+  $("exporter").hidden = SERVI || !n || courant.sorte === "complet";
+  if (!SERVI) $("coupe").querySelector("output").textContent += ". Pour enregistrer: decouper.py servir, puis http://localhost:8766/lecteur.html";
   $("exporter").textContent = `Exporter les corrections (${n})`;
 }
-function essayer() {
-  const [debut, fin] = bornes(courant), source = courant.racine.sons.complet[0].fichier.replace(/mp3$/, "wav");
+// NOTE: sans argument, la sélection; depuis la règle, du point cliqué à la fin de la sélection ou de la zone
+function essayer(depuis) {
+  const c = bornes(courant), debut = depuis ?? c[0], fin = debut < c[1] ? c[1] : fenetre[1], source = courant.racine.sons.complet[0].fichier.replace(/mp3$/, "wav");
   media.pause();
   cancelAnimationFrame(arretApercu);
   if (apercu.getAttribute("src") !== source) apercu.src = source;
   apercu.currentTime = debut;
   apercu.volume = reglages.volume;
   apercu.play();
-  const suivre = () => { if (apercu.currentTime >= fin) apercu.pause(); else if (!apercu.paused) arretApercu = requestAnimationFrame(suivre); };
+  const suivre = () => {
+    if (apercu.currentTime >= fin) apercu.pause();
+    dessinerCoupe();
+    if (!apercu.paused) arretApercu = requestAnimationFrame(suivre);
+  };
   suivre();
 }
-for (const b of document.querySelectorAll("[data-bord]")) b.onclick = () => {
-  const c = [...bornes(courant)], i = +b.dataset.bord;
-  c[i] = Math.round((c[i] + +b.dataset.pas) * 1000) / 1000;
-  if (c[0] < 0 || c[1] - c[0] < .04) return;
+function placer(debut, fin) {
+  const c = [debut, fin].map(v => Math.round(Math.max(0, Math.min(duree(), v)) * 1000) / 1000);
+  if (c[1] - c[0] < .04) return;
   regler("coupes", { ...reglages.coupes, [courant.fichier]: c });
-  montrerCoupe();
-  essayer();
+  dessinerCoupe();
+}
+const instant = e => { const r = zone.getBoundingClientRect(); return fenetre[0] + (e.clientX - r.left) / r.width * (fenetre[1] - fenetre[0]); };
+const deplacer = (i, t) => { const c = [...bornes(courant)]; c[i] = i ? Math.max(t, c[0] + .04) : Math.min(t, c[1] - .04); placer(...c); };
+for (const [i, p] of poignees.entries()) {
+  p.onpointerdown = e => { p.setPointerCapture(e.pointerId); p.focus(); e.stopPropagation(); };
+  p.onpointermove = e => { if (p.hasPointerCapture(e.pointerId)) deplacer(i, instant(e)); };
+  p.onpointerup = () => essayer();
+  p.onkeydown = e => {
+    const pas = { ArrowLeft: -.01, ArrowRight: .01 }[e.key];
+    if (!pas) return;
+    e.preventDefault(); e.stopPropagation();
+    deplacer(i, bornes(courant)[i] + pas * (e.shiftKey ? 10 : 1));
+  };
+}
+// NOTE: glisser sur la forme d'onde choisit directement la partie à garder
+let ancre = null;
+const surRegle = e => e.clientY - zone.getBoundingClientRect().top < REGLE;
+zone.onpointerdown = e => {
+  if (surRegle(e)) return essayer(Math.max(0, instant(e)));
+  zone.setPointerCapture(e.pointerId);
+  ancre = instant(e);
 };
-$("essayer").onclick = essayer;
+zone.onpointermove = e => {
+  zone.style.cursor = ancre === null && surRegle(e) ? "pointer" : "crosshair";
+  if (ancre !== null) placer(Math.min(ancre, instant(e)), Math.max(ancre, instant(e)));
+};
+zone.onpointerup = () => { if (ancre === null) return; ancre = null; essayer(); };
+new ResizeObserver(dessinerCoupe).observe(plage);
+$("essayer").onclick = () => essayer();
 $("annuler").onclick = () => { delete reglages.coupes[courant.fichier]; regler("coupes", reglages.coupes); montrerCoupe(); };
+// NOTE: avec un nom, un nouveau son est créé dans extraits, sinon le son est écrasé
+async function enregistrer(nom) {
+  const s = courant, [debut, fin] = bornes(s);
+  enCours = true;
+  apercu.pause();
+  dessinerCoupe();
+  try {
+    const reponse = await fetch("rogner", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fichier: s.fichier, debut, fin, nom }) });
+    if (!reponse.ok) throw new Error(reponse.status === 409 ? "Ce nom existe déjà" : "Enregistrement refusé, voir le terminal de decouper.py servir");
+    const neuf = await reponse.json();
+    enCours = false;
+    delete reglages.coupes[s.fichier];
+    regler("coupes", reglages.coupes);
+    if (nom === undefined) {
+      Object.assign(s, neuf[s.fichier]);
+      if (courant === s) { media.removeAttribute("src"); choisir(s, true); }
+    } else choisir(ajouterExtrait(s.racine, ...Object.entries(neuf)[0]), true);
+  } catch (erreur) {
+    enCours = false;
+    dessinerCoupe();
+    $("coupe").querySelector("output").textContent = erreur.message;
+  }
+}
+function ajouterExtrait(t, fichier, donnees) {
+  const complet = t.sons.complet[0], bloc = complet.groupe.parentElement, anciens = t.sons.extraits || [];
+  for (const s of anciens) liste.splice(liste.indexOf(s), 1);
+  anciens[0]?.groupe.remove();
+  const nouveau = { fichier, nom: fichier.split("/").pop().replace(/\.mp3$/, ""), titre: t.nom, sorte: "extraits", racine: t, ...donnees };
+  t.sons.extraits = [...anciens, nouveau].sort((a, b) => a.fichier < b.fichier ? -1 : 1);
+  t.sons.extraits.forEach((s, i) => Object.assign(s, { num: i + 1, ligne: i, texte: s.nom, banque: [complet.banque[0].replace(/complet$/, "extraits"), i] }));
+  groupe(bloc, "extraits", t.sons.extraits, true);
+  return nouveau;
+}
+$("rogner").onclick = () => enregistrer();
+$("rogner-sous").onclick = () => {
+  const nom = prompt("Nom du nouveau son", courant.fichier.split("/").pop().replace(/\.\w+$/, "") + "-coupe");
+  if (nom?.trim()) enregistrer(nom.trim());
+};
 $("exporter").onclick = () => {
   const liste = Object.entries(reglages.coupes).map(([fichier, [debut, fin]]) => ({ fichier, debut, fin }));
   const lien = element("a", { href: URL.createObjectURL(new Blob([JSON.stringify(liste, null, 1)], { type: "application/json" })), download: "corrections.json" });
