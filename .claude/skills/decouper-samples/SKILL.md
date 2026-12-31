@@ -35,7 +35,9 @@ Il faut aussi `ffmpeg`. Ne pas installer dans un dossier synchronisé ni dans `/
 
 ## Corriger une coupe
 
-Dans `pt/$T/decoupage.json`, les mots marqués `douteux` sont à vérifier en premier. Changer `debut` ou `fin` (en secondes), puis relancer `couper pt/$T` sans audio, et `index`.
+À l'oreille: dans `lecteur.html`, choisir une phrase ou un mot, ajuster Début et Fin, puis « Exporter les corrections ». Appliquer le fichier téléchargé avec `$P outils/decouper.py corriger <corrections.json>`: il met à jour `decoupage.json`, recoupe et régénère la page. Relancer `caler` sur le titre efface ces corrections.
+
+À la main: dans `pt/$T/decoupage.json`, les mots marqués `douteux` sont à vérifier en premier. Changer `debut` ou `fin` (en secondes), puis relancer `couper pt/$T` sans audio, et `index`.
 
 ## Limites
 

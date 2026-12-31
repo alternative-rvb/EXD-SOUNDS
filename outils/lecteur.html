@@ -39,6 +39,16 @@
   .pad.joue { background: hsl(var(--h) 80% 55%); color: #07080a; transform: translateY(4px); box-shadow: 0 1px 0 hsl(var(--h) 55% 28%), 0 0 24px hsl(var(--h) 80% 55% / .55); }
   .pad > svg { position: absolute; top: .45rem; right: .6rem; opacity: .65; }
   .pad kbd { position: absolute; top: .4rem; left: .6rem; font: 12px system-ui; opacity: .65; }
+  .case { position: relative; display: flex; }
+  .case .pad { flex: 1; min-width: 0; }
+  .pad small { position: absolute; bottom: .4rem; left: .5rem; right: 2.2rem; font-size: 11px; font-weight: 400; opacity: .7; line-height: 1.15; text-align: left; }
+  #pads .etoile { position: absolute; right: .2rem; bottom: .2rem; border: 0; background: none; padding: .35rem; line-height: 1; opacity: .45; }
+  #pads .etoile:hover, #pads .etoile[aria-pressed="true"] { opacity: 1; }
+  #pads .etoile[aria-pressed="true"] { color: #ffd257; }
+  #pads .etoile[aria-pressed="true"] svg { fill: currentColor; }
+  #coupe { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; }
+  #coupe > span { display: flex; align-items: center; gap: .3rem; color: var(--doux); }
+  #coupe output { min-width: 4.5em; text-align: center; color: var(--texte); font-variant-numeric: tabular-nums; }
   svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -.2em; }
   .icone { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; border-radius: 50%; background: none; border-color: transparent; color: var(--doux); font-size: 1.1rem; }
   .icone:hover { color: var(--texte); background: var(--panneau); border-color: var(--trait); }
@@ -106,7 +116,7 @@
 </style>
 </head>
 <body>
-<svg hidden><symbol id="i-replier" viewBox="0 0 24 24"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"/></symbol><symbol id="i-langue" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM2 12h20M12 2c3 3 4 6.500 4 10s-1 7-4 10c-3-3-4-6.500-4-10s1-7 4-10z"/></symbol><symbol id="i-parent" viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></symbol><symbol id="i-accueil" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 9.500V20h5v-5h4v5h5V9.500"/></symbol><symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></symbol><symbol id="i-pads" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol><symbol id="i-casque" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></symbol><symbol id="i-disque" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/></symbol><symbol id="i-solo" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM10.500 9.500L13 8v8"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol><symbol id="i-fichier" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></symbol><symbol id="i-vitesse" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0M12 17l4-5"/></symbol><symbol id="i-dossier" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-lecture" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 5.5v13l11-6.5z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol><symbol id="i-precedent" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18 6v12l-9-6zM6 5h2.5v14H6z"/></symbol><symbol id="i-suivant" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 6v12l9-6zM15.500 5H18v14h-2.5z"/></symbol><symbol id="i-boucle" viewBox="0 0 24 24"><path  d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></symbol><symbol id="i-enchainer" viewBox="0 0 24 24"><path  d="M4 7h10M4 12h10M4 17h7M17 10v9M14 16l3 3 3-3"/></symbol><symbol id="i-soustitres" viewBox="0 0 24 24"><path  d="M3 6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 11h4M14 11h3M7 15h7"/></symbol><symbol id="i-plein" viewBox="0 0 24 24"><path  d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol><symbol id="i-volume" viewBox="0 0 24 24"><path  d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></symbol><symbol id="i-muet" viewBox="0 0 24 24"><path  d="M4 9h4l5-4v14l-5-4H4zM16 9.500l5 5M21 9.500l-5 5"/></symbol><symbol id="i-copier" viewBox="0 0 24 24"><path  d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path  d="M5 12.500l4.500 4.500L19 7"/></symbol><symbol id="i-chercher" viewBox="0 0 24 24"><path  d="M17 10.500a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0zM15.500 15.500L20 20"/></symbol><symbol id="i-aide" viewBox="0 0 24 24"><path  d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .900-1 1.700v.500M12 17v.200M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path  d="M3 7a1 1 0 0 1 1-1h11v12H4a1 1 0 0 1-1-1zM15 10l6-3v10l-6-3"/></symbol><symbol id="i-complet" viewBox="0 0 24 24"><path  d="M3 10v4M7 6v12M11 3v18M15 8v8M19 5v14M22 11v2"/></symbol><symbol id="i-phrases" viewBox="0 0 24 24"><path  d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-mots" viewBox="0 0 24 24"><path  d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol></svg>
+<svg hidden><symbol id="i-etoile" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></symbol><symbol id="i-replier" viewBox="0 0 24 24"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"/></symbol><symbol id="i-langue" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM2 12h20M12 2c3 3 4 6.500 4 10s-1 7-4 10c-3-3-4-6.500-4-10s1-7 4-10z"/></symbol><symbol id="i-parent" viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></symbol><symbol id="i-accueil" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 9.500V20h5v-5h4v5h5V9.500"/></symbol><symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></symbol><symbol id="i-pads" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol><symbol id="i-casque" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></symbol><symbol id="i-disque" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/></symbol><symbol id="i-solo" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM10.500 9.500L13 8v8"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol><symbol id="i-fichier" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></symbol><symbol id="i-vitesse" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0M12 17l4-5"/></symbol><symbol id="i-dossier" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-lecture" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 5.5v13l11-6.5z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol><symbol id="i-precedent" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18 6v12l-9-6zM6 5h2.5v14H6z"/></symbol><symbol id="i-suivant" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 6v12l9-6zM15.500 5H18v14h-2.5z"/></symbol><symbol id="i-boucle" viewBox="0 0 24 24"><path  d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></symbol><symbol id="i-enchainer" viewBox="0 0 24 24"><path  d="M4 7h10M4 12h10M4 17h7M17 10v9M14 16l3 3 3-3"/></symbol><symbol id="i-soustitres" viewBox="0 0 24 24"><path  d="M3 6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 11h4M14 11h3M7 15h7"/></symbol><symbol id="i-plein" viewBox="0 0 24 24"><path  d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol><symbol id="i-volume" viewBox="0 0 24 24"><path  d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></symbol><symbol id="i-muet" viewBox="0 0 24 24"><path  d="M4 9h4l5-4v14l-5-4H4zM16 9.500l5 5M21 9.500l-5 5"/></symbol><symbol id="i-copier" viewBox="0 0 24 24"><path  d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path  d="M5 12.500l4.500 4.500L19 7"/></symbol><symbol id="i-chercher" viewBox="0 0 24 24"><path  d="M17 10.500a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0zM15.500 15.500L20 20"/></symbol><symbol id="i-aide" viewBox="0 0 24 24"><path  d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .900-1 1.700v.500M12 17v.200M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path  d="M3 7a1 1 0 0 1 1-1h11v12H4a1 1 0 0 1-1-1zM15 10l6-3v10l-6-3"/></symbol><symbol id="i-complet" viewBox="0 0 24 24"><path  d="M3 10v4M7 6v12M11 3v18M15 8v8M19 5v14M22 11v2"/></symbol><symbol id="i-phrases" viewBox="0 0 24 24"><path  d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-mots" viewBox="0 0 24 24"><path  d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol></svg>
 <div id="haut">
   <strong><img src="logo.svg" alt="">EXD Sounds</strong>
   <div class="onglets" role="group" aria-label="Vue">
@@ -146,6 +156,13 @@
       <input id="volume" type="range" min="0" max="1" step="0.02" aria-label="Volume">
     </div>
   </div>
+  <div id="coupe" hidden>
+    <span>Début <button data-bord="0" data-pas="-0.02" aria-label="Début 20 ms plus tôt">-</button><output></output><button data-bord="0" data-pas="0.02" aria-label="Début 20 ms plus tard">+</button></span>
+    <span>Fin <button data-bord="1" data-pas="-0.02" aria-label="Fin 20 ms plus tôt">-</button><output></output><button data-bord="1" data-pas="0.02" aria-label="Fin 20 ms plus tard">+</button></span>
+    <button id="essayer">Écouter la coupe</button>
+    <button id="annuler">Annuler</button>
+    <button id="exporter">Exporter les corrections</button>
+  </div>
   <div id="infos" hidden>
     <div id="l-nom"><span><svg aria-hidden="true"><use href="#i-fichier"/></svg> Nom</span><code></code><button class="icone" data-copie title="Copier: nom" aria-label="Copier: nom"><svg aria-hidden="true"><use href="#i-copier"/></svg></button></div>
     <div id="l-chemin"><span><svg aria-hidden="true"><use href="#i-dossier"/></svg> Chemin</span><code></code><button class="icone" data-copie title="Copier: chemin" aria-label="Copier: chemin"><svg aria-hidden="true"><use href="#i-copier"/></svg></button></div>
@@ -158,6 +175,10 @@
     <svg aria-hidden="true"><use href="#i-disque"/></svg><div class="saisie"><input id="titres" role="combobox" aria-label="Titre" aria-expanded="false" aria-controls="propositions" autocomplete="off" spellcheck="false" placeholder="Taper un titre"><ul id="propositions" role="listbox" hidden></ul></div>
     <label class="chercher cherche-pad"><svg aria-hidden="true"><use href="#i-chercher"/></svg><input id="cherche-pad" type="search" placeholder="Chercher un son ( / )" aria-label="Chercher un son dans tous les titres"></label>
     <span id="sortes"></span>
+    <button id="favoris" aria-pressed="false"><svg aria-hidden="true"><use href="#i-etoile"/></svg>Favoris <span></span></button>
+    <button id="copier-favoris" hidden><svg aria-hidden="true"><use href="#i-copier"/></svg><span>Copier pour Strudel</span></button>
+    <button id="pad-boucle" aria-pressed="false" title="Boucle sur les pads"><svg aria-hidden="true"><use href="#i-boucle"/></svg>Boucle</button>
+    <select id="pad-vitesse" aria-label="Vitesse des pads" title="Vitesse des pads"><option value="0.5">0,5x</option><option value="0.75">0,75x</option><option value="1">1x</option><option value="1.25">1,25x</option></select>
     <button id="solo" aria-pressed="true" title="Un son à la fois"><svg aria-hidden="true"><use href="#i-solo"/></svg>Un à la fois</button>
     <button id="stop" title="Échap ou espace"><svg aria-hidden="true"><use href="#i-stop"/></svg>Tout arrêter</button>
   </div>
@@ -169,7 +190,7 @@
 const TITRES = /*DONNEES*/[];
 const $ = id => document.getElementById(id);
 const son = new Audio(), video = $("video"), toile = $("spectre"), dessin = toile.getContext("2d");
-const reglages = Object.assign({ volume: 1, vitesse: 1, boucle: false, enchainer: false, soustitres: true, muet: false, vue: "lecteur", titre: 0, sorte: "phrases", solo: true },
+const reglages = Object.assign({ volume: 1, vitesse: 1, boucle: false, enchainer: false, soustitres: true, muet: false, vue: "lecteur", titre: 0, sorte: "phrases", solo: true, padBoucle: false, padVitesse: 1, favoris: [], coupes: {} },
   JSON.parse(localStorage.getItem("samples") || "{}"));
 const liste = [];
 let courant = null, media = son, image = null;
@@ -379,6 +400,52 @@ function cheminComplet(fichier) {
   if (u.host) return `\\\\${u.host}${chemin.replaceAll("/", "\\")}`;
   return /^\/[A-Za-z]:/.test(chemin) ? chemin.slice(1).replaceAll("/", "\\") : chemin;
 }
+// SECTION: ajustement des coupes, à exporter pour decouper.py corriger
+const apercu = new Audio();
+let arretApercu = 0;
+const bornes = s => reglages.coupes[s.fichier] || s.coupe;
+// NOTE: une correction déjà appliquée par le script est oubliée
+for (const t of TITRES) for (const sons of Object.values(t.sons)) for (const s of sons) {
+  const c = reglages.coupes[s.fichier];
+  if (c && s.coupe && c.every((v, i) => Math.abs(v - s.coupe[i]) < .001)) delete reglages.coupes[s.fichier];
+}
+function montrerCoupe() {
+  apercu.pause();
+  $("coupe").hidden = !courant.coupe;
+  if (!courant.coupe) return;
+  bornes(courant).forEach((v, i) => $("coupe").querySelectorAll("output")[i].textContent = v.toFixed(2) + " s");
+  const n = Object.keys(reglages.coupes).length;
+  $("annuler").disabled = !reglages.coupes[courant.fichier];
+  $("exporter").disabled = !n;
+  $("exporter").textContent = `Exporter les corrections (${n})`;
+}
+function essayer() {
+  const [debut, fin] = bornes(courant), source = courant.racine.sons.complet[0].fichier.replace(/mp3$/, "wav");
+  media.pause();
+  cancelAnimationFrame(arretApercu);
+  if (apercu.getAttribute("src") !== source) apercu.src = source;
+  apercu.currentTime = debut;
+  apercu.volume = reglages.volume;
+  apercu.play();
+  const suivre = () => { if (apercu.currentTime >= fin) apercu.pause(); else if (!apercu.paused) arretApercu = requestAnimationFrame(suivre); };
+  suivre();
+}
+for (const b of document.querySelectorAll("[data-bord]")) b.onclick = () => {
+  const c = [...bornes(courant)], i = +b.dataset.bord;
+  c[i] = Math.round((c[i] + +b.dataset.pas) * 1000) / 1000;
+  if (c[0] < 0 || c[1] - c[0] < .04) return;
+  regler("coupes", { ...reglages.coupes, [courant.fichier]: c });
+  montrerCoupe();
+  essayer();
+};
+$("essayer").onclick = essayer;
+$("annuler").onclick = () => { delete reglages.coupes[courant.fichier]; regler("coupes", reglages.coupes); montrerCoupe(); };
+$("exporter").onclick = () => {
+  const liste = Object.entries(reglages.coupes).map(([fichier, [debut, fin]]) => ({ fichier, debut, fin }));
+  const lien = element("a", { href: URL.createObjectURL(new Blob([JSON.stringify(liste, null, 1)], { type: "application/json" })), download: "corrections.json" });
+  lien.click();
+};
+
 // SECTION: navigation par dossiers et fil d'Ariane
 let dossier = null; // chemin de la page de dossier affichée, null quand un son est affiché
 const cheminDe = s => [...(s.racine.langue ? [s.racine.langue] : []), s.racine, ...(s.racine.local && s.sorte === "sons" ? [] : s.sorte.split("/"))];
@@ -416,6 +483,8 @@ function remonter() {
 function ouvrirPage(chemin) {
   media.pause();
   dossier = chemin;
+  apercu.pause();
+  $("coupe").hidden = true;
   document.querySelector("main").classList.add("parcours");
   $("page").hidden = false;
   const { dossiers, sons } = contenu(chemin);
@@ -465,6 +534,7 @@ function choisir(s, lire) {
     if (!image && s.objet) analyser(s).then(() => { if (courant === s) { image = preparer(s); rafraichir(); } })
       .catch(() => { $("lieu").textContent = "Spectre impossible pour ce fichier"; });
   }
+  montrerCoupe();
   $("infos").hidden = false;
   $("l-code").hidden = !s.banque;
   const valeurs = { nom: (s.relatif || s.fichier).split("/").pop(), chemin: s.relatif || cheminComplet(s.fichier), code: s.banque ? `s("${s.banque[0]}").n(${s.banque[1]})` : "" };
@@ -527,12 +597,19 @@ const TOUCHES = [..."1234567890"].map(c => ["Digit" + c, c])
   .concat([..."QWERTYUIOP"].map((c, i) => ["Key" + c, "AZERTYUIOP"[i]]))
   .concat(["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon"].map((c, i) => [c, "QSDFGHJKLM"[i]]))
   .concat([..."ZXCVBN"].map((c, i) => ["Key" + c, "WXCVBN"[i]]));
-let pads = [], hauteur = 0;
+let pads = [], hauteur = 0, voirFavoris = false;
+const quitterListe = () => { $("cherche-pad").value = ""; voirFavoris = false; };
 const cheminBuzzer = (t, sorte) => [...(t.langue ? [t.langue] : []), t, sorte];
 function filBuzzer(t, sorte) {
+  const q = $("cherche-pad").value.trim();
+  if (q || voirFavoris) {
+    const quitter = () => { quitterListe(); garnir(); };
+    filAriane([], q ? "Résultats" : "Favoris", quitter, quitter);
+    return;
+  }
   const complet = cheminBuzzer(t, sorte);
   filAriane(complet.slice(0, complet.length - hauteur), null,
-    cible => { $("cherche-pad").value = ""; hauteur = complet.length - cible.length; garnir(); },
+    cible => { hauteur = complet.length - cible.length; garnir(); },
     () => { if (hauteur < complet.length) { hauteur++; garnir(); } });
 }
 function cartes(t, sorte) {
@@ -551,7 +628,11 @@ function arreter(sauf) {
   for (const p of pads) if (p !== sauf) { p.audio.pause(); p.bouton.classList.remove("joue"); }
 }
 function frapper(p) {
+  // NOTE: en boucle, un second appui arrête le pad
+  if (reglages.padBoucle && !p.audio.paused) { p.audio.pause(); p.bouton.classList.remove("joue"); return; }
   if (reglages.solo) arreter(p);
+  p.audio.loop = reglages.padBoucle;
+  p.audio.playbackRate = +reglages.padVitesse;
   p.audio.currentTime = 0;
   p.audio.volume = reglages.volume;
   p.audio.muted = reglages.muet;
@@ -564,32 +645,58 @@ function garnir() {
   const sortes = Object.keys(t.sons).filter(c => c !== "complet");
   const sorte = sortes.includes(reglages.sorte) ? reglages.sorte : sortes[0];
   $("sortes").replaceChildren(...sortes.map(c => element("button", {
-    ariaPressed: c === sorte, onclick: () => { $("cherche-pad").value = ""; regler("sorte", c); hauteur = 0; garnir(); },
+    ariaPressed: c === sorte && !voirFavoris && !$("cherche-pad").value, onclick: () => { quitterListe(); regler("sorte", c); hauteur = 0; garnir(); },
   }, icone(["phrases", "mots"].includes(c) ? c : "dossier"), c[0].toUpperCase() + c.slice(1))));
-  // NOTE: une recherche porte sur les phrases et les mots de tous les titres
+  // NOTE: recherche et favoris portent sur tous les titres, les répétitions tiennent sur un pad
   const simple = v => v.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(), q = simple($("cherche-pad").value.trim());
-  const trouves = q && TITRES.flatMap(u => Object.entries(u.sons).filter(([c]) => c !== "complet").flatMap(([, sons]) => sons))
-    .filter(s => simple(s.nom).includes(q)).slice(0, 200);
-  pads = (q ? trouves : t.sons[sorte] || []).map((s, i) => {
+  const liste = q || voirFavoris;
+  const tous = () => TITRES.flatMap(u => Object.entries(u.sons).filter(([c]) => c !== "complet").flatMap(([, sons]) => sons));
+  let montres = (t.sons[sorte] || []).map(s => [s, 1]);
+  if (q) {
+    const vus = new Map();
+    for (const s of tous().filter(s => simple(s.nom).includes(q))) {
+      const k = `${libelle(s.racine)}|${s.sorte}|${simple(s.nom).replace(/[^\p{L}\p{N}]/gu, "")}`;
+      if (vus.has(k)) vus.get(k)[1]++; else vus.set(k, [s, 1]);
+    }
+    montres = [...vus.values()].slice(0, 200);
+  } else if (voirFavoris) {
+    const parFichier = new Map(tous().map(s => [s.fichier, s]));
+    montres = reglages.favoris.map(f => parFichier.get(f)).filter(Boolean).map(s => [s, 1]);
+  }
+  pads = montres.map(([s, fois], i) => {
     const touche = TOUCHES[i];
-    const bouton = element("button", { className: "pad" }, ...(touche ? [element("kbd", { textContent: touche[1] })] : []), iconeSon(s), s.nom);
+    const bouton = element("button", { className: "pad" }, ...(touche ? [element("kbd", { textContent: touche[1] })] : []), iconeSon(s), s.nom,
+      ...(liste ? [element("small", { textContent: s.racine.nom + (fois > 1 ? `, ×${fois}` : ""), title: libelle(s.racine) })] : []));
     bouton.style.setProperty("--h", ((s.ligne ?? i) * 47 + 200) % 360);
     const p = { bouton, audio: new Audio(s.fichier), code: touche?.[0] };
+    const favori = reglages.favoris.includes(s.fichier);
+    // NOTE: les sons d'un dossier ouvert ne survivent pas au rechargement, pas de favori pour eux
+    p.case = element("div", { className: "case" }, bouton, ...(s.objet ? [] : [element("button", {
+      className: "etoile", title: "Favori", ariaLabel: `Favori: ${s.nom}`, ariaPressed: favori,
+      onclick: () => { regler("favoris", favori ? reglages.favoris.filter(f => f !== s.fichier) : [...reglages.favoris, s.fichier]); garnir(); },
+    }, icone("etoile"))]));
+    p.strudel = s.banque ? `s("${s.banque[0]}").n(${s.banque[1]})` : "";
     p.audio.preload = "auto";
     p.audio.onended = () => bouton.classList.remove("joue");
     bouton.onpointerdown = e => { if (e.button === 0) frapper(p); };
     bouton.onclick = e => { if (!e.detail) frapper(p); };
     return p;
   });
-  if (hauteur && !q) pads = [];
-  $("pads").replaceChildren(...(hauteur && !q ? cartes(t, sorte) : pads.map(p => p.bouton)));
-  if (q && !pads.length) $("pads").append(element("p", { textContent: "Aucun son trouvé" }));
+  if (hauteur && !liste) pads = [];
+  $("pads").replaceChildren(...(hauteur && !liste ? cartes(t, sorte) : pads.map(p => p.case)));
+  if (liste && !pads.length) $("pads").append(element("p", { textContent: q ? "Aucun son trouvé" : "Aucun favori: toucher l'étoile d'un pad" }));
+  $("favoris").setAttribute("aria-pressed", voirFavoris);
+  [...$("sortes").children].forEach((b, i) => b.setAttribute("aria-pressed", !liste && sortes[i] === sorte));
+  $("favoris").querySelector("span").textContent = reglages.favoris.length || "";
+  $("copier-favoris").hidden = !(voirFavoris && !q && pads.length);
+  $("pad-boucle").setAttribute("aria-pressed", reglages.padBoucle);
   if (reglages.vue === "buzzer") filBuzzer(t, sorte);
   $("solo").setAttribute("aria-pressed", reglages.solo);
 }
 function montrer(vue) {
   regler("vue", vue);
   media.pause();
+  apercu.pause();
   arreter();
   $("vue-lecteur").hidden = vue !== "lecteur";
   $("buzzer").hidden = vue !== "buzzer";
@@ -621,7 +728,7 @@ function fermer() {
   $("titres").setAttribute("aria-expanded", "false");
   $("titres").value = libelle(TITRES[reglages.titre] || TITRES[0]);
 }
-function prendre(i) { $("cherche-pad").value = ""; regler("titre", i); hauteur = 0; garnir(); $("titres").blur(); fermer(); }
+function prendre(i) { quitterListe(); regler("titre", i); hauteur = 0; garnir(); $("titres").blur(); fermer(); }
 $("titres").onfocus = e => { choisi = reglages.titre; e.target.select(); proposer(""); };
 $("titres").oninput = e => { choisi = 0; proposer(e.target.value); };
 $("titres").onblur = fermer;
@@ -637,6 +744,16 @@ for (const b of document.querySelectorAll("[data-vue]")) b.onclick = () => montr
 $("solo").onclick = () => { regler("solo", !reglages.solo); garnir(); };
 $("stop").onclick = () => arreter();
 $("cherche-pad").oninput = garnir;
+$("favoris").onclick = () => { const voir = !voirFavoris || !!$("cherche-pad").value; quitterListe(); voirFavoris = voir; garnir(); };
+$("copier-favoris").onclick = () => {
+  navigator.clipboard.writeText(pads.map(p => p.strudel).filter(Boolean).join("\n"));
+  const texte = $("copier-favoris").querySelector("span");
+  texte.textContent = "Copié";
+  setTimeout(() => texte.textContent = "Copier pour Strudel", 1200);
+};
+$("pad-boucle").onclick = () => { arreter(); regler("padBoucle", !reglages.padBoucle); garnir(); };
+$("pad-vitesse").value = reglages.padVitesse;
+$("pad-vitesse").onchange = e => { regler("padVitesse", +e.target.value); for (const p of pads) p.audio.playbackRate = +reglages.padVitesse; e.target.blur(); };
 $("cherche-pad").onkeydown = e => {
   if (e.key === "Escape") { e.target.value = ""; garnir(); e.target.blur(); }
   else if (e.key === "Enter") e.target.blur();
@@ -669,7 +786,7 @@ addEventListener("keydown", e => {
     if (e.target.matches("input, select")) return;
     if (e.key === "/") { e.preventDefault(); $("cherche-pad").focus(); return; }
     if (e.key === "Backspace") { e.preventDefault(); $("lieu").querySelector("button:not(:disabled)[title]")?.click(); return; }
-    if (hauteur && !$("cherche-pad").value) return;
+    if (hauteur && !$("cherche-pad").value && !voirFavoris) return;
     const p = pads.find(p => p.code === e.code);
     if (p && !e.repeat) { e.preventDefault(); frapper(p); }
     else if (e.key === "Escape" || e.key === " ") { e.preventDefault(); arreter(); }

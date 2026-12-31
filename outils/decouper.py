@@ -5,7 +5,8 @@
     decouper.py paroles <video.mp4> <langue> <titre> # paroles.txt tire des sous-titres, a relire
     decouper.py caler <audio> <langue> <titre>        # ecrit <langue>/<titre>/decoupage.json
     decouper.py couper <langue>/<titre> [<audio>]     # coupe d'apres decoupage.json
-    decouper.py index                                 # regenere strudel.json
+    decouper.py corriger <corrections.json>           # applique les coupes ajustees dans lecteur.html
+    decouper.py index                                 # regenere lecteur.html et strudel.json
 
 Les paroles exactes sont lues dans <langue>/<titre>/paroles.txt (une phrase par ligne).
 """
@@ -149,6 +150,23 @@ def couper(titre, audio=None):
     print(dossier.name, "coupe")
 
 
+def corriger(fichier):
+    """Reporte dans decoupage.json les coupes exportees par le lecteur, puis recoupe."""
+    titres = {}
+    for c in json.loads(Path(fichier).read_text(encoding="utf-8")):
+        chemin = Path(c["fichier"])
+        titre, sorte, n = chemin.parts[-4] + "/" + chemin.parts[-3], chemin.parts[-2], int(chemin.name.split("_")[0]) - 1
+        dossier = (RACINE / titre).resolve()
+        assert dossier.parent.parent == RACINE and sorte in ("phrases", "mots"), c["fichier"]
+        d = titres.setdefault(titre, json.loads((dossier / "decoupage.json").read_text(encoding="utf-8")))
+        mots = [d["mots"][n]] if sorte == "mots" else [m for m in d["mots"] if m["ligne"] == n]
+        mots[0]["debut"], mots[-1]["fin"] = round(float(c["debut"]), 3), round(float(c["fin"]), 3)
+    for titre, d in titres.items():
+        (RACINE / titre / "decoupage.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        couper(titre)
+    index()
+
+
 def spectre(wav):
     """Duree, spectre (48 bandes) et forme d'onde d'un WAV, en base64 pour la page."""
     son = lire(wav, 1, 24000)[:, 0]
@@ -203,6 +221,8 @@ def page():
                 if sorte != "complet":
                     # NOTE: numero de phrase, donne la couleur des pads du buzzer
                     s["ligne"] = phrases[n][0] if sorte == "phrases" else d["mots"][n]["ligne"]
+                    bouts = phrases[n][2] if sorte == "phrases" else [d["mots"][n]]
+                    s["coupe"] = [bouts[0]["debut"], bouts[-1]["fin"]]
                 else:
                     s["reperes"] = [[m[0]["debut"], m[-1]["fin"], l] for _, l, m in phrases]
                 sons[sorte].append(s)
@@ -226,7 +246,7 @@ def index():
     carte = {"_base": BASE}
     for dossier in sorted(p.parent for p in RACINE.glob("*/*/decoupage.json")):
         for sorte in ("complet", "phrases", "mots"):
-            fichiers = sorted((dossier / sorte).glob("*.wav"))
+            fichiers = sorted((dossier / sorte).glob("*.mp3"))
             if fichiers:
                 cle = f"{dossier.parent.name}_{dossier.name}_{sorte}".replace("-", "_")
                 carte[cle] = [f.relative_to(RACINE).as_posix() for f in fichiers]
@@ -235,4 +255,4 @@ def index():
 
 
 if __name__ == "__main__":
-    {"paroles": paroles, "voix": voix, "caler": caler, "couper": couper, "index": index}[sys.argv[1]](*sys.argv[2:])
+    {"paroles": paroles, "voix": voix, "caler": caler, "couper": couper, "corriger": corriger, "index": index}[sys.argv[1]](*sys.argv[2:])

@@ -31,7 +31,7 @@ Un dossier par langue (`pt/`, `fr/`), puis un dossier par titre. Lancer les éta
 
 ## Lecteur
 
-Téléchargez le dépôt et ouvrez `lecteur.html` dans un navigateur: un clic sur un nom joue le son, avec son spectre et ses paroles. La page est générée par `decouper.py index` depuis `outils/lecteur.html`. La vue Buzzer joue les phrases ou les mots sur des pads, au clic ou au clavier. Le bouton dossier ouvre n'importe quel dossier de sons et de vidéos (sous-titres lus depuis un fichier `.srt` ou `.vtt` du même nom).
+Téléchargez le dépôt et ouvrez `lecteur.html` dans un navigateur: un clic sur un nom joue le son, avec son spectre et ses paroles. La page est générée par `decouper.py index` depuis `outils/lecteur.html`. La vue Buzzer joue les phrases ou les mots sur des pads, au clic ou au clavier, avec recherche, favoris, boucle et vitesse. Sous une phrase ou un mot, on peut ajuster la coupe à l'oreille et exporter les corrections pour `decouper.py corriger`. Le bouton dossier ouvre n'importe quel dossier de sons et de vidéos (sous-titres lus depuis un fichier `.srt` ou `.vtt` du même nom).
 
 ## À savoir
 
