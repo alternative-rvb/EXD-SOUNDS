@@ -1,0 +1,15 @@
+# Sources de travail: les videos et audios d'origine ne sont pas publies
+sources/
+*.mp4
+*.mov
+
+__pycache__/
+.venv/
+.tmp/
+
+desktop.ini
+Thumbs.db
+.DS_Store
+
+CLAUDE.local.md
+prive/

@@ -1,0 +1,268 @@
+{
+ "lignes": [
+  "Virou o ano, eu virei também",
+  "Chega de \"depois\", hoje é que vem",
+  "Acordo cedo, favela no olhar",
+  "Sonho na mochila, não vou parar",
+  "Ano novo, pé no chão",
+  "Menos papo, mais ação",
+  "Caí ontem, levantei",
+  "O que eu quero, eu correrei"
+ ],
+ "mots": [
+  {
+   "ligne": 0,
+   "mot": "Virou",
+   "debut": 0.78,
+   "fin": 1.38
+  },
+  {
+   "ligne": 0,
+   "mot": "o",
+   "debut": 1.38,
+   "fin": 1.6
+  },
+  {
+   "ligne": 0,
+   "mot": "ano",
+   "debut": 1.6,
+   "fin": 2.48
+  },
+  {
+   "ligne": 0,
+   "mot": "eu",
+   "debut": 2.48,
+   "fin": 2.64
+  },
+  {
+   "ligne": 0,
+   "mot": "virei",
+   "debut": 2.64,
+   "fin": 3.321
+  },
+  {
+   "ligne": 0,
+   "mot": "também",
+   "debut": 3.321,
+   "fin": 4.49
+  },
+  {
+   "ligne": 1,
+   "mot": "Chega",
+   "debut": 4.701,
+   "fin": 5.181
+  },
+  {
+   "ligne": 1,
+   "mot": "de",
+   "debut": 5.181,
+   "fin": 5.401
+  },
+  {
+   "ligne": 1,
+   "mot": "depois",
+   "debut": 5.401,
+   "fin": 6.381
+  },
+  {
+   "ligne": 1,
+   "mot": "hoje",
+   "debut": 6.381,
+   "fin": 6.861
+  },
+  {
+   "ligne": 1,
+   "mot": "é",
+   "debut": 6.861,
+   "fin": 7.001,
+   "douteux": true
+  },
+  {
+   "ligne": 1,
+   "mot": "que",
+   "debut": 7.001,
+   "fin": 7.461
+  },
+  {
+   "ligne": 1,
+   "mot": "vem",
+   "debut": 7.461,
+   "fin": 8.08
+  },
+  {
+   "ligne": 2,
+   "mot": "Acordo",
+   "debut": 8.222,
+   "fin": 8.862
+  },
+  {
+   "ligne": 2,
+   "mot": "cedo",
+   "debut": 8.862,
+   "fin": 9.762
+  },
+  {
+   "ligne": 2,
+   "mot": "favela",
+   "debut": 9.762,
+   "fin": 10.682
+  },
+  {
+   "ligne": 2,
+   "mot": "no",
+   "debut": 10.682,
+   "fin": 10.982
+  },
+  {
+   "ligne": 2,
+   "mot": "olhar",
+   "debut": 10.982,
+   "fin": 11.76
+  },
+  {
+   "ligne": 3,
+   "mot": "Sonho",
+   "debut": 12.082,
+   "fin": 12.542
+  },
+  {
+   "ligne": 3,
+   "mot": "na",
+   "debut": 12.542,
+   "fin": 12.782
+  },
+  {
+   "ligne": 3,
+   "mot": "mochila",
+   "debut": 12.782,
+   "fin": 13.703
+  },
+  {
+   "ligne": 3,
+   "mot": "não",
+   "debut": 13.703,
+   "fin": 13.943
+  },
+  {
+   "ligne": 3,
+   "mot": "vou",
+   "debut": 13.943,
+   "fin": 14.403
+  },
+  {
+   "ligne": 3,
+   "mot": "parar",
+   "debut": 14.403,
+   "fin": 15.48
+  },
+  {
+   "ligne": 4,
+   "mot": "Ano",
+   "debut": 15.883,
+   "fin": 16.703
+  },
+  {
+   "ligne": 4,
+   "mot": "novo",
+   "debut": 16.703,
+   "fin": 17.54
+  },
+  {
+   "ligne": 4,
+   "mot": "pé",
+   "debut": 17.643,
+   "fin": 18.103
+  },
+  {
+   "ligne": 4,
+   "mot": "no",
+   "debut": 18.103,
+   "fin": 18.523
+  },
+  {
+   "ligne": 4,
+   "mot": "chão",
+   "debut": 18.523,
+   "fin": 19.21
+  },
+  {
+   "ligne": 5,
+   "mot": "Menos",
+   "debut": 19.484,
+   "fin": 20.404
+  },
+  {
+   "ligne": 5,
+   "mot": "papo",
+   "debut": 20.404,
+   "fin": 21.304
+  },
+  {
+   "ligne": 5,
+   "mot": "mais",
+   "debut": 21.304,
+   "fin": 21.904
+  },
+  {
+   "ligne": 5,
+   "mot": "ação",
+   "debut": 21.904,
+   "fin": 22.98
+  },
+  {
+   "ligne": 6,
+   "mot": "Caí",
+   "debut": 23.184,
+   "fin": 24.204
+  },
+  {
+   "ligne": 6,
+   "mot": "ontem",
+   "debut": 24.204,
+   "fin": 25.025
+  },
+  {
+   "ligne": 6,
+   "mot": "levantei",
+   "debut": 25.025,
+   "fin": 26.61
+  },
+  {
+   "ligne": 7,
+   "mot": "O",
+   "debut": 27.005,
+   "fin": 27.305
+  },
+  {
+   "ligne": 7,
+   "mot": "que",
+   "debut": 27.305,
+   "fin": 27.525
+  },
+  {
+   "ligne": 7,
+   "mot": "eu",
+   "debut": 27.525,
+   "fin": 27.765
+  },
+  {
+   "ligne": 7,
+   "mot": "quero",
+   "debut": 27.765,
+   "fin": 28.545
+  },
+  {
+   "ligne": 7,
+   "mot": "eu",
+   "debut": 28.545,
+   "fin": 28.725
+  },
+  {
+   "ligne": 7,
+   "mot": "correrei",
+   "debut": 28.725,
+   "fin": 30.53
+  }
+ ],
+ "source": "menos-papo-mais-acao-v1-voix.wav"
+}

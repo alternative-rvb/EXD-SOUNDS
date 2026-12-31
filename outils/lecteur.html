@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecteur, EXD Sounds</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+  :root { color-scheme: dark; --fond: #0e1013; --panneau: #15181d; --trait: #262b33; --texte: #e6e8eb; --doux: #8b929d; --accent: #4cc2ff; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 15px/1.45 system-ui, sans-serif; background: var(--fond); color: var(--texte); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  button, input, select { font: inherit; color: inherit; background: var(--panneau); border: 1px solid var(--trait); border-radius: 8px; padding: .4rem .7rem; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #haut { display: flex; align-items: center; gap: 1.5rem; padding: .5rem 1rem; background: var(--panneau); border-bottom: 1px solid var(--trait); }
+  #haut strong { display: flex; align-items: center; gap: .55rem; font-size: 1.05rem; }
+  #haut img { width: 2rem; height: 2rem; }
+  .onglets { display: flex; gap: .25rem; background: var(--fond); border: 1px solid var(--trait); border-radius: 10px; padding: .2rem; }
+  .onglets button { display: flex; align-items: center; gap: .4rem; border: 0; background: none; color: var(--doux); padding: .25rem .9rem; }
+  .onglets button[aria-pressed="true"] { background: var(--accent); color: #04121c; }
+  #vue-lecteur { flex: 1; min-height: 0; display: grid; grid-template-columns: 22rem 1fr; grid-template-rows: minmax(0, 1fr); }
+  #buzzer { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1rem; padding: 1rem; }
+  #choix { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+  .saisie { position: relative; }
+  #titres { width: 20rem; max-width: 70vw; }
+  #propositions { position: absolute; z-index: 3; top: calc(100% + .3rem); left: 0; right: 0; max-height: 50vh; overflow: auto; padding: .3rem; list-style: none; background: var(--panneau); border: 1px solid var(--trait); border-radius: 10px; box-shadow: 0 8px 24px #000a; }
+  #propositions li { padding: .35rem .6rem; border-radius: 6px; cursor: pointer; }
+  #propositions li[aria-selected="true"] { background: var(--accent); color: #04121c; }
+  #choix .cherche-pad { flex: 0 1 18rem; margin: 0; padding-block: .4rem; }
+  #cherche-pad { flex: 1; min-width: 0; border: 0; background: none; padding: 0; outline: 0; color: var(--texte); }
+  #sortes { display: flex; flex-wrap: wrap; gap: .4rem; }
+  #choix button { display: flex; align-items: center; gap: .4rem; }
+  #choix > svg, .barre > div > svg { color: var(--doux); }
+  #choix button[aria-pressed="true"] { background: rgba(76, 194, 255, .16); border-color: var(--accent); color: var(--accent); }
+  #pads { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); grid-auto-rows: minmax(7rem, 11rem); align-content: start; gap: .8rem; padding: .2rem .2rem .6rem; }
+  .pad { position: relative; font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; border-radius: 16px; border: 1px solid hsl(var(--h) 60% 45%); background: hsl(var(--h) 45% 17%); box-shadow: 0 5px 0 hsl(var(--h) 55% 28%); touch-action: manipulation; user-select: none; }
+  .pad:hover { border-color: hsl(var(--h) 85% 65%); }
+  .pad.joue { background: hsl(var(--h) 80% 55%); color: #07080a; transform: translateY(4px); box-shadow: 0 1px 0 hsl(var(--h) 55% 28%), 0 0 24px hsl(var(--h) 80% 55% / .55); }
+  .pad > svg { position: absolute; top: .45rem; right: .6rem; opacity: .65; }
+  .pad kbd { position: absolute; top: .4rem; left: .6rem; font: 12px system-ui; opacity: .65; }
+  svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -.2em; }
+  .icone { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; border-radius: 50%; background: none; border-color: transparent; color: var(--doux); font-size: 1.1rem; }
+  .icone:hover { color: var(--texte); background: var(--panneau); border-color: var(--trait); }
+  .barre .icone[aria-pressed="true"] { background: rgba(76, 194, 255, .16); border-color: transparent; color: var(--accent); }
+  .barre #jouer { width: 3.6rem; height: 3.6rem; background: var(--accent); color: #04121c; font-size: 1.5rem; }
+  .outils-nav { display: flex; align-items: center; gap: .3rem; margin: .8rem; }
+  .chercher { flex: 1; min-width: 0; display: flex; align-items: center; gap: .5rem; padding: 0 .7rem; background: var(--fond); border: 1px solid var(--trait); border-radius: 8px; color: var(--doux); }
+  .chercher:focus-within { border-color: var(--accent); }
+  summary svg { color: var(--doux); margin-right: .45rem; }
+  nav[aria-label="Sons"] { background: var(--panneau); border-right: 1px solid var(--trait); display: flex; flex-direction: column; min-height: 0; }
+  #filtre { flex: 1; min-width: 0; border: 0; background: none; padding-inline: 0; outline: 0; color: var(--texte); }
+  #arbre { overflow: auto; padding: 0 .5rem 1rem; }
+  summary { cursor: pointer; padding: .35rem .4rem; border-radius: 6px; }
+  summary:hover { background: var(--trait); }
+  summary small { color: var(--doux); margin-left: .4rem; }
+  details details { margin-left: .9rem; border-left: 1px solid var(--trait); padding-left: .3rem; }
+  .son { display: flex; gap: .6rem; width: 100%; text-align: left; border: 0; background: none; padding: .28rem .5rem; }
+  .son:hover { background: var(--trait); }
+  .son svg { margin-top: .2em; color: var(--doux); }
+  .son[aria-current="true"] svg { color: inherit; }
+  .son span:first-child { color: var(--doux); min-width: 2.2em; font-variant-numeric: tabular-nums; }
+  .son[aria-current="true"] { background: var(--accent); color: #04121c; }
+  .son[aria-current="true"] span { color: inherit; }
+  main { overflow: auto; display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem 2rem; min-width: 0; min-height: 0; }
+  h1 { font-size: 1.5rem; font-weight: 600; overflow-wrap: anywhere; }
+  #lieu { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem; min-width: 0; padding-left: 1.5rem; border-left: 1px solid var(--trait); font-size: .9rem; }
+  #lieu button { display: flex; align-items: center; gap: .35rem; border: 0; background: none; padding: .15rem .4rem; }
+  #lieu button:disabled { opacity: .35; cursor: default; }
+  main.parcours > :not(header, #page) { display: none !important; }
+  #page { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .7rem; align-content: start; }
+  .carte { display: flex; align-items: center; gap: .7rem; min-height: 3.6rem; text-align: left; overflow-wrap: anywhere; }
+  .carte svg { width: 1.5rem; height: 1.5rem; color: var(--doux); }
+  .carte span { flex: 1; }
+  .carte small { color: var(--doux); white-space: nowrap; }
+  #lieu button:hover { background: var(--panneau); color: var(--texte); }
+  #lieu button, #lieu > span { color: var(--doux); }
+  #lieu [aria-current] { color: var(--texte); padding: .15rem .4rem; }
+  #lieu, #aide { color: var(--doux); }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  details#aide summary { list-style: none; }
+  #aide { position: relative; }
+  #aide dl { position: absolute; right: 0; top: 3rem; z-index: 2; display: grid; grid-template-columns: auto auto; gap: .35rem 1rem; white-space: nowrap; background: var(--panneau); border: 1px solid var(--trait); border-radius: 10px; padding: .8rem 1rem; }
+  dt { color: var(--texte); }
+  #scene { flex: 1; min-height: 8rem; position: relative; background: #07080a; border: 1px solid var(--trait); border-radius: 12px; overflow: hidden; }
+  canvas, video { position: absolute; inset: 0; width: 100%; height: 100%; }
+  canvas { cursor: pointer; }
+  video::cue { background: rgba(0, 0, 0, .75); font-size: 1.1em; }
+  #paroles { min-height: 2.9em; text-align: center; font-size: 1.2rem; }
+  .barre { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .5rem; }
+  .barre > div { display: flex; align-items: center; gap: .3rem; }
+  .barre > div:last-child { justify-content: flex-end; }
+  .transport { justify-content: center; }
+  #position { width: 100%; accent-color: var(--accent); }
+  #temps { color: var(--doux); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #volume { width: 6rem; padding: 0; accent-color: var(--accent); }
+  select { padding: .3rem .4rem; }
+  input[type="range"] { border: 0; background: none; padding: 0; }
+  #infos { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .3rem .6rem; }
+  #infos > div { display: contents; }
+  #infos span { color: var(--doux); }
+  code { background: var(--panneau); border: 1px solid var(--trait); border-radius: 8px; padding: .3rem .7rem; overflow-wrap: anywhere; }
+  #infos .icone { width: 2.2rem; height: 2.2rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 760px) { #vue-lecteur { grid-template-columns: 1fr; grid-template-rows: 35vh minmax(0, 1fr); } #pads { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); } #haut { flex-wrap: wrap; gap: .5rem 1rem; } #lieu { padding-left: 0; border: 0; } main { padding: 1rem; overflow: auto; } #scene { flex: none; height: 14rem; } #aide, #volume, #muet { display: none; } .barre { grid-template-columns: 1fr; justify-items: center; } }
+</style>
+</head>
+<body>
+<svg hidden><symbol id="i-replier" viewBox="0 0 24 24"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"/></symbol><symbol id="i-langue" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM2 12h20M12 2c3 3 4 6.500 4 10s-1 7-4 10c-3-3-4-6.500-4-10s1-7 4-10z"/></symbol><symbol id="i-parent" viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></symbol><symbol id="i-accueil" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 9.500V20h5v-5h4v5h5V9.500"/></symbol><symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></symbol><symbol id="i-pads" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol><symbol id="i-casque" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></symbol><symbol id="i-disque" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/></symbol><symbol id="i-solo" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM10.500 9.500L13 8v8"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol><symbol id="i-fichier" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></symbol><symbol id="i-vitesse" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0M12 17l4-5"/></symbol><symbol id="i-dossier" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-lecture" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 5.5v13l11-6.5z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol><symbol id="i-precedent" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18 6v12l-9-6zM6 5h2.5v14H6z"/></symbol><symbol id="i-suivant" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 6v12l9-6zM15.500 5H18v14h-2.5z"/></symbol><symbol id="i-boucle" viewBox="0 0 24 24"><path  d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></symbol><symbol id="i-enchainer" viewBox="0 0 24 24"><path  d="M4 7h10M4 12h10M4 17h7M17 10v9M14 16l3 3 3-3"/></symbol><symbol id="i-soustitres" viewBox="0 0 24 24"><path  d="M3 6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 11h4M14 11h3M7 15h7"/></symbol><symbol id="i-plein" viewBox="0 0 24 24"><path  d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol><symbol id="i-volume" viewBox="0 0 24 24"><path  d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></symbol><symbol id="i-muet" viewBox="0 0 24 24"><path  d="M4 9h4l5-4v14l-5-4H4zM16 9.500l5 5M21 9.500l-5 5"/></symbol><symbol id="i-copier" viewBox="0 0 24 24"><path  d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path  d="M5 12.500l4.500 4.500L19 7"/></symbol><symbol id="i-chercher" viewBox="0 0 24 24"><path  d="M17 10.500a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0zM15.500 15.500L20 20"/></symbol><symbol id="i-aide" viewBox="0 0 24 24"><path  d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .900-1 1.700v.500M12 17v.200M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path  d="M3 7a1 1 0 0 1 1-1h11v12H4a1 1 0 0 1-1-1zM15 10l6-3v10l-6-3"/></symbol><symbol id="i-complet" viewBox="0 0 24 24"><path  d="M3 10v4M7 6v12M11 3v18M15 8v8M19 5v14M22 11v2"/></symbol><symbol id="i-phrases" viewBox="0 0 24 24"><path  d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-mots" viewBox="0 0 24 24"><path  d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol></svg>
+<div id="haut">
+  <strong><img src="logo.svg" alt="">EXD Sounds</strong>
+  <div class="onglets" role="group" aria-label="Vue">
+    <button data-vue="lecteur" aria-pressed="true"><svg aria-hidden="true"><use href="#i-casque"/></svg>Lecteur</button>
+    <button data-vue="buzzer" aria-pressed="false"><svg aria-hidden="true"><use href="#i-pads"/></svg>Buzzer</button>
+  </div>
+  <nav id="lieu" aria-label="Fil d'Ariane">Choisissez un son dans la liste</nav>
+</div>
+<div id="vue-lecteur">
+<nav aria-label="Sons">
+  <div class="outils-nav"><label class="chercher"><svg aria-hidden="true"><use href="#i-chercher"/></svg><input id="filtre" type="search" placeholder="Chercher ( / )" aria-label="Chercher un mot ou une phrase"></label><button id="replier" class="icone" title="Tout replier ou déplier" aria-label="Tout replier ou déplier"><svg aria-hidden="true"><use href="#i-replier"/></svg></button><button id="ouvrir" class="icone" title="Ouvrir un dossier" aria-label="Ouvrir un dossier"><svg aria-hidden="true"><use href="#i-dossier"/></svg></button><input id="dossier" type="file" webkitdirectory hidden></div>
+  <div id="arbre"></div>
+</nav>
+<main>
+  <header><div><h1 id="titre">Samples</h1></div><details id="aide"><summary class="icone" title="Raccourcis clavier" aria-label="Raccourcis clavier"><svg aria-hidden="true"><use href="#i-aide"/></svg></summary><dl><dt>Espace</dt><dd>Lecture, pause</dd><dt>Haut, bas</dt><dd>Son précédent, suivant</dd><dt>Gauche, droite</dt><dd>Reculer, avancer</dd><dt>B</dt><dd>Boucle</dd><dt>E</dt><dd>Enchaîner</dd><dt>S</dt><dd>Sous-titres</dd><dt>F</dt><dd>Plein écran</dd><dt>M</dt><dd>Couper le son</dd><dt>/</dt><dd>Chercher</dd><dt>Retour arrière</dt><dd>Dossier parent</dd></dl></details></header>
+  <div id="page" hidden></div>
+  <div id="scene">
+    <canvas id="spectre" aria-label="Spectre du son, cliquer pour se placer"></canvas>
+    <video id="video" playsinline hidden></video>
+  </div>
+  <div id="paroles" aria-live="polite"></div>
+  <input id="position" type="range" min="0" max="1000" value="0" aria-label="Position">
+  <div class="barre">
+    <div><span id="temps"></span></div>
+    <div class="transport">
+      <button id="boucle" class="icone" title="Boucle (B)" aria-label="Boucle" aria-pressed="false"><svg aria-hidden="true"><use href="#i-boucle"/></svg></button>
+      <button id="precedent" class="icone" title="Précédent (flèche haut)" aria-label="Précédent"><svg aria-hidden="true"><use href="#i-precedent"/></svg></button>
+      <button id="jouer" class="icone" title="Lecture (espace)" aria-label="Lecture"><svg aria-hidden="true"><use href="#i-lecture"/></svg></button>
+      <button id="suivant" class="icone" title="Suivant (flèche bas)" aria-label="Suivant"><svg aria-hidden="true"><use href="#i-suivant"/></svg></button>
+      <button id="enchainer" class="icone" title="Enchaîner (E)" aria-label="Enchaîner" aria-pressed="false"><svg aria-hidden="true"><use href="#i-enchainer"/></svg></button>
+    </div>
+    <div>
+      <button id="soustitres" class="icone" title="Sous-titres (S)" aria-label="Sous-titres" aria-pressed="true" hidden><svg aria-hidden="true"><use href="#i-soustitres"/></svg></button>
+      <button id="plein" class="icone" title="Plein écran (F)" aria-label="Plein écran" hidden><svg aria-hidden="true"><use href="#i-plein"/></svg></button>
+      <svg aria-hidden="true"><use href="#i-vitesse"/></svg><select id="vitesse" aria-label="Vitesse" title="Vitesse"><option value="0.5">0,5x</option><option value="0.75">0,75x</option><option value="1" selected>1x</option><option value="1.25">1,25x</option></select>
+      <button id="muet" class="icone" title="Couper le son (M)" aria-label="Couper le son" aria-pressed="false"><svg aria-hidden="true"><use href="#i-volume"/></svg></button>
+      <input id="volume" type="range" min="0" max="1" step="0.02" aria-label="Volume">
+    </div>
+  </div>
+  <div id="infos" hidden>
+    <div id="l-nom"><span><svg aria-hidden="true"><use href="#i-fichier"/></svg> Nom</span><code></code><button class="icone" data-copie title="Copier: nom" aria-label="Copier: nom"><svg aria-hidden="true"><use href="#i-copier"/></svg></button></div>
+    <div id="l-chemin"><span><svg aria-hidden="true"><use href="#i-dossier"/></svg> Chemin</span><code></code><button class="icone" data-copie title="Copier: chemin" aria-label="Copier: chemin"><svg aria-hidden="true"><use href="#i-copier"/></svg></button></div>
+    <div id="l-code"><span><svg aria-hidden="true"><use href="#i-code"/></svg> Strudel</span><code></code><button class="icone" data-copie title="Copier: strudel" aria-label="Copier: strudel"><svg aria-hidden="true"><use href="#i-copier"/></svg></button></div>
+  </div>
+</main>
+</div>
+<section id="buzzer" aria-label="Buzzer" hidden>
+  <div id="choix">
+    <svg aria-hidden="true"><use href="#i-disque"/></svg><div class="saisie"><input id="titres" role="combobox" aria-label="Titre" aria-expanded="false" aria-controls="propositions" autocomplete="off" spellcheck="false" placeholder="Taper un titre"><ul id="propositions" role="listbox" hidden></ul></div>
+    <label class="chercher cherche-pad"><svg aria-hidden="true"><use href="#i-chercher"/></svg><input id="cherche-pad" type="search" placeholder="Chercher un son ( / )" aria-label="Chercher un son dans tous les titres"></label>
+    <span id="sortes"></span>
+    <button id="solo" aria-pressed="true" title="Un son à la fois"><svg aria-hidden="true"><use href="#i-solo"/></svg>Un à la fois</button>
+    <button id="stop" title="Échap ou espace"><svg aria-hidden="true"><use href="#i-stop"/></svg>Tout arrêter</button>
+  </div>
+  <div id="pads"></div>
+</section>
+<script>window.VIDEOS = [];</script>
+<script src="sources/videos.js"></script>
+<script>
+const TITRES = /*DONNEES*/[];
+const $ = id => document.getElementById(id);
+const son = new Audio(), video = $("video"), toile = $("spectre"), dessin = toile.getContext("2d");
+const reglages = Object.assign({ volume: 1, vitesse: 1, boucle: false, enchainer: false, soustitres: true, muet: false, vue: "lecteur", titre: 0, sorte: "phrases", solo: true },
+  JSON.parse(localStorage.getItem("samples") || "{}"));
+const liste = [];
+let courant = null, media = son, image = null;
+
+function element(nom, attributs = {}, ...enfants) {
+  const e = Object.assign(document.createElement(nom), attributs);
+  e.append(...enfants);
+  return e;
+}
+const NS = "http://www.w3.org/2000/svg";
+function icone(nom) {
+  const s = document.createElementNS(NS, "svg"), u = document.createElementNS(NS, "use");
+  u.setAttribute("href", "#i-" + nom);
+  s.setAttribute("aria-hidden", "true");
+  s.append(u);
+  return s;
+}
+// NOTE: note de musique pour le MP3, forme d'onde pour le WAV
+function iconeSon(s) {
+  const nom = s.objet ? s.objet.name : s.fichier, wav = /\.wav$/i.test(nom);
+  const e = icone(wav ? "complet" : "audio");
+  e.classList.add(wav ? "wav" : "mp3");
+  return e;
+}
+function groupe(parent, nom, sons, ouvert) {
+  const d = element("details", { open: ouvert }, element("summary", {}, icone(nom === "Vidéo" ? "video" : ["complet", "phrases", "mots"].includes(nom) ? nom : "dossier"), nom, element("small", { textContent: sons.length })));
+  for (const s of sons) {
+    s.bouton = element("button", { className: "son" }, element("span", { textContent: s.num }), s.estVideo ? icone("video") : iconeSon(s), element("span", { textContent: s.nom }));
+    s.bouton.onclick = () => choisir(s, true);
+    s.groupe = d;
+    liste.push(s);
+    d.append(s.bouton);
+  }
+  parent.append(d);
+}
+const LANGUES = new Set(TITRES.map(t => t.langue)), dossiersLangue = {};
+// NOTE: codes que le navigateur ne sait pas nommer
+const NOMS_LANGUES = { rcf: "Créole de La Réunion" };
+function nomLangue(code) {
+  if (NOMS_LANGUES[code]) return NOMS_LANGUES[code];
+  let nom;
+  try { nom = new Intl.DisplayNames(["fr"], { type: "language" }).of(code); } catch { nom = code; }
+  return nom[0].toUpperCase() + nom.slice(1);
+}
+const libelle = t => t.langue ? `${t.nom} (${t.langue})` : t.nom;
+function brancheLangue(code, ouvert) {
+  if (!dossiersLangue[code]) {
+    dossiersLangue[code] = element("details", { open: ouvert }, element("summary", {}, icone("langue"), nomLangue(code)));
+    $("arbre").append(dossiersLangue[code]);
+  }
+  return dossiersLangue[code];
+}
+function ajouterTitre(t, ouvert) {
+  const d = element("details", { open: ouvert }, element("summary", {}, icone(t.local ? "dossier" : "disque"), t.nom));
+  (t.langue ? brancheLangue(t.langue, ouvert) : $("arbre")).append(d);
+  const videos = (t.videos || window.VIDEOS.filter(v => v.nom === t.id).map(v => ({ ...v, nom: "vidéo sous-titrée" })))
+    .map(v => ({ num: "", ...v, titre: t.nom, sorte: "vidéo", estVideo: true, racine: t }));
+  if (videos.length) groupe(d, "Vidéo", videos);
+  for (const [sorte, sons] of Object.entries(t.sons)) {
+    // NOTE: les objets sont complétés sur place, le buzzer lit les mêmes
+    for (const s of sons) Object.assign(s, { titre: t.nom, sorte, racine: t });
+    groupe(d, sorte, sons, ouvert && (sorte === "phrases" || !!t.local));
+  }
+  return d;
+}
+TITRES.forEach((t, i) => ajouterTitre(t, !i));
+
+// SECTION: dossier ouvert depuis l'ordinateur
+const EXT_SON = /\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i, EXT_VIDEO = /\.(mp4|webm|mov|m4v)$/i;
+function cues(texte) {
+  const s = t => t.split(":").reduce((a, n) => a * 60 + parseFloat(n.replace(",", ".")), 0);
+  return texte.replace(/\r/g, "").split("\n\n").flatMap(bloc => {
+    const l = bloc.split("\n"), i = l.findIndex(x => x.includes("-->"));
+    if (i < 0) return [];
+    const [a, b] = l[i].split("-->").map(t => s(t.trim().split(" ")[0]));
+    return [[a, b, l.slice(i + 1).join("\n").replace(/<[^>]*>/g, "")]];
+  });
+}
+async function charger(fichiers) {
+  const tous = [...fichiers].sort((a, b) => a.webkitRelativePath.localeCompare(b.webkitRelativePath, "fr", { numeric: true }));
+  if (!tous.length) return;
+  const racine = tous[0].webkitRelativePath.split("/")[0];
+  const t = { nom: racine, local: true, sons: {}, videos: [] };
+  for (const f of tous) {
+    const relatif = f.webkitRelativePath, sorte = relatif.split("/").slice(1, -1).join("/") || "sons";
+    const commun = { nom: f.name, texte: f.name, relatif, objet: f };
+    if (EXT_SON.test(f.name)) {
+      const liste = t.sons[sorte] ||= [];
+      liste.push({ ...commun, num: liste.length + 1, fichier: URL.createObjectURL(f) });
+    } else if (EXT_VIDEO.test(f.name)) {
+      const base = relatif.replace(EXT_VIDEO, "").toLowerCase();
+      const st = tous.find(o => /\.(srt|vtt)$/i.test(o.name) && o.webkitRelativePath.toLowerCase().startsWith(base + "."));
+      t.videos.push({ ...commun, fichier: URL.createObjectURL(f), soustitres: st ? cues(await st.text()) : [] });
+    }
+  }
+  if (!t.videos.length && !Object.keys(t.sons).length) { $("lieu").textContent = `Aucun son ni vidéo dans ${racine}`; return; }
+  TITRES.push(t);
+  $("filtre").value = "";
+  $("filtre").dispatchEvent(new Event("input"));
+  for (const d of document.querySelectorAll("#arbre details")) d.open = false;
+  const bloc = ajouterTitre(t, true);
+  if (reglages.vue === "buzzer") { regler("titre", TITRES.length - 1); garnir(); fermer(); }
+  else choisir(liste.find(s => bloc.contains(s.bouton)), false);
+}
+
+// NOTE: spectre des fichiers ouverts, même calcul que decouper.py
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; }
+  }
+  for (let t = 2; t <= n; t <<= 1) {
+    const angle = -2 * Math.PI / t;
+    for (let i = 0; i < n; i += t) for (let k = 0; k < t / 2; k++) {
+      const c = Math.cos(angle * k), s = Math.sin(angle * k), a = i + k, b = a + t / 2;
+      const r = re[b] * c - im[b] * s, m = re[b] * s + im[b] * c;
+      re[b] = re[a] - r; im[b] = im[a] - m; re[a] += r; im[a] += m;
+    }
+  }
+}
+async function analyser(s) {
+  const audio = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(await s.objet.arrayBuffer());
+  const son = audio.getChannelData(0), colonnes = Math.floor(Math.min(900, Math.max(60, audio.duration * 80)));
+  const bords = Array.from({ length: 49 }, (_, i) => Math.floor(4 * 128 ** (i / 48)));
+  const image = new Float32Array(colonnes * 48), onde = new Float32Array(colonnes);
+  for (let k = 0; k < colonnes; k++) {
+    const debut = Math.floor(k * son.length / colonnes), fin = Math.floor((k + 1) * son.length / colonnes) + 1;
+    const re = new Float32Array(1024), im = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) re[i] = (son[debut - 512 + i] || 0) * (.5 - .5 * Math.cos(2 * Math.PI * i / 1023));
+    fft(re, im);
+    for (let b = 0; b < 48; b++) {
+      let max = 0;
+      for (let f = bords[b]; f < Math.max(bords[b] + 1, bords[b + 1]); f++) max = Math.max(max, Math.hypot(re[f], im[f]));
+      image[k * 48 + b] = 20 * Math.log10(max + 1e-9);
+    }
+    for (let i = debut; i < fin && i < son.length; i++) onde[k] = Math.max(onde[k], Math.abs(son[i]));
+  }
+  const haut = image.reduce((a, v) => Math.max(a, v), -999), crete = onde.reduce((a, v) => Math.max(a, v), 1e-9);
+  s.duree = audio.duration;
+  s.spectre = Uint8Array.from(image, v => 255 * Math.min(1, Math.max(0, (v - haut + 65) / 65)));
+  s.onde = Uint8Array.from(onde, v => 255 * v / crete);
+}
+
+function octets(v) { return typeof v === "string" ? Uint8Array.from(atob(v), c => c.charCodeAt(0)) : v; }
+// NOTE: le spectre est calculé à la génération, l'analyse en direct est interdite en file://
+function preparer(s) {
+  if (!s.spectre) return null;
+  const v = octets(s.spectre), bandes = 48, colonnes = v.length / bandes;
+  const c = element("canvas", { width: colonnes, height: bandes }), ctx = c.getContext("2d"), px = ctx.createImageData(colonnes, bandes);
+  for (let x = 0; x < colonnes; x++) for (let y = 0; y < bandes; y++) {
+    const n = v[x * bandes + y] / 255, i = ((bandes - 1 - y) * colonnes + x) * 4;
+    px.data.set([255 * n ** 3, 200 * n ** 1.6, 60 + 195 * n, 255 * Math.min(1, n * 1.3)], i);
+  }
+  ctx.putImageData(px, 0, 0);
+  return { spectre: c, onde: octets(s.onde) };
+}
+function tracer() {
+  const l = toile.clientWidth, h = toile.clientHeight, r = devicePixelRatio;
+  if (toile.width !== Math.round(l * r) || toile.height !== Math.round(h * r)) { toile.width = Math.round(l * r); toile.height = Math.round(h * r); }
+  dessin.setTransform(r, 0, 0, r, 0, 0);
+  dessin.clearRect(0, 0, l, h);
+  if (!image) return;
+  const bas = h * .68, duree = courant.duree, x = t => t / duree * l;
+  dessin.drawImage(image.spectre, 0, 0, l, bas);
+  const n = image.onde.length, milieu = bas + (h - bas) / 2, position = x(son.currentTime);
+  for (let i = 0; i < l; i += 3) {
+    const a = image.onde[Math.floor(i / l * n)] / 255 * (h - bas) * .9;
+    dessin.fillStyle = i <= position ? "#4cc2ff" : "#46505c";
+    dessin.fillRect(i, milieu - a / 2, 2, Math.max(1, a));
+  }
+  dessin.font = "11px system-ui";
+  (courant.reperes || []).forEach(([debut, fin], i) => {
+    dessin.fillStyle = "rgba(255,255,255,.55)";
+    dessin.fillRect(x(debut), 0, 1, bas);
+    dessin.fillRect(x(fin), bas - 8, 1, 8);
+    dessin.fillText(i + 1, x(debut) + 3, 12);
+  });
+  dessin.fillStyle = "#fff";
+  dessin.fillRect(position, 0, 1.5, h);
+}
+const chrono = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+function rafraichir() {
+  if (!courant) return;
+  $("temps").textContent = `${chrono(media.currentTime)} / ${chrono(courant.duree || media.duration || 0)}`;
+  $("jouer").querySelector("use").setAttribute("href", media.paused ? "#i-lecture" : "#i-pause");
+  $("jouer").setAttribute("aria-label", media.paused ? "Lecture" : "Pause");
+  $("position").value = 1000 * media.currentTime / (courant.duree || media.duration || 1);
+  if (courant.estVideo) return;
+  const rep = (courant.reperes || []).find(([a, b]) => media.currentTime >= a && media.currentTime <= b);
+  $("paroles").textContent = rep ? rep[2] : "";
+  $("paroles").hidden = !courant.reperes;
+  tracer();
+}
+function animer() { rafraichir(); if (!media.paused) requestAnimationFrame(animer); }
+
+function soustitrer() {
+  for (const piste of video.textTracks) piste.mode = reglages.soustitres && piste.label === courant.id ? "showing" : "disabled";
+}
+// NOTE: calculé dans le navigateur, aucun chemin personnel n'est écrit dans la page
+function cheminComplet(fichier) {
+  const u = new URL(fichier, location);
+  if (u.protocol !== "file:") return u.href;
+  const chemin = decodeURIComponent(u.pathname);
+  if (u.host) return `\\\\${u.host}${chemin.replaceAll("/", "\\")}`;
+  return /^\/[A-Za-z]:/.test(chemin) ? chemin.slice(1).replaceAll("/", "\\") : chemin;
+}
+// SECTION: navigation par dossiers et fil d'Ariane
+let dossier = null; // chemin de la page de dossier affichée, null quand un son est affiché
+const cheminDe = s => [...(s.racine.langue ? [s.racine.langue] : []), s.racine, ...(s.racine.local && s.sorte === "sons" ? [] : s.sorte.split("/"))];
+const nomDe = n => typeof n !== "string" ? n.nom : LANGUES.has(n) ? nomLangue(n) : n;
+const iconeDossier = n => typeof n !== "string" ? (n.local ? "dossier" : "disque")
+  : LANGUES.has(n) ? "langue" : n === "vidéo" ? "video" : ["complet", "phrases", "mots"].includes(n) ? n : "dossier";
+function contenu(chemin) {
+  const dedans = liste.filter(s => { const c = cheminDe(s); return chemin.every((n, i) => c[i] === n); });
+  const sous = new Map();
+  for (const s of dedans) {
+    const suite = cheminDe(s)[chemin.length];
+    if (suite !== undefined) sous.set(suite, (sous.get(suite) || 0) + 1);
+  }
+  return { dossiers: [...sous], sons: dedans.filter(s => cheminDe(s).length === chemin.length) };
+}
+function filAriane(chemin, fin, aller = ouvrirPage, monter = remonter) {
+  const barre = () => element("span", { textContent: "/", ariaHidden: "true" });
+  const parts = chemin.map((n, i) => [nomDe(n), chemin.slice(0, i + 1)]);
+  const etapes = [["Accueil", []], ...parts];
+  if (fin) etapes.push([fin, null]);
+  const morceaux = [element("button", {
+    title: "Dossier parent (retour arrière)", ariaLabel: "Dossier parent", disabled: !chemin.length && !fin, onclick: monter,
+  }, icone("parent"))];
+  etapes.forEach(([texte, cible], i) => {
+    if (i) morceaux.push(barre());
+    morceaux.push(i === etapes.length - 1 ? element("span", { ariaCurrent: "page", textContent: texte })
+      : element("button", { onclick: () => aller(cible) }, ...(i ? [] : [icone("accueil")]), texte));
+  });
+  $("lieu").replaceChildren(...morceaux);
+}
+function remonter() {
+  if (dossier) { if (dossier.length) ouvrirPage(dossier.slice(0, -1)); }
+  else if (courant) ouvrirPage(cheminDe(courant));
+}
+function ouvrirPage(chemin) {
+  media.pause();
+  dossier = chemin;
+  document.querySelector("main").classList.add("parcours");
+  $("page").hidden = false;
+  const { dossiers, sons } = contenu(chemin);
+  const carte = (icones, texte, note, action) =>
+    element("button", { className: "carte", onclick: action }, icones, element("span", { textContent: texte }), element("small", { textContent: note }));
+  $("titre").textContent = chemin.length ? nomDe(chemin.at(-1)) : "Accueil";
+  $("page").replaceChildren(
+    ...(chemin.length ? [carte(icone("parent"), "Dossier parent", "", remonter)] : []),
+    ...dossiers.map(([n, total]) => carte(icone(iconeDossier(n)), nomDe(n), `${total} fichier${total > 1 ? "s" : ""}`, () => ouvrirPage([...chemin, n]))),
+    ...sons.map(s => carte(s.estVideo ? icone("video") : iconeSon(s), s.nom, s.num ? `n° ${s.num}` : "", () => choisir(s, true))),
+  );
+  filAriane(chemin);
+}
+function choisir(s, lire) {
+  media.pause();
+  courant?.bouton.removeAttribute("aria-current");
+  courant = s;
+  s.bouton.setAttribute("aria-current", "true");
+  for (let d = s.groupe; d.tagName === "DETAILS"; d = d.parentElement) d.open = true;
+  s.bouton.scrollIntoView({ block: "nearest" });
+  media = s.estVideo ? video : son;
+  video.hidden = !s.estVideo;
+  toile.hidden = s.estVideo;
+  $("soustitres").hidden = $("plein").hidden = !s.estVideo;
+  dossier = null;
+  document.querySelector("main").classList.remove("parcours");
+  $("page").hidden = true;
+  filAriane(cheminDe(s), s.estVideo ? "vidéo" : s.num ? `n° ${s.num}` : s.nom);
+  $("titre").textContent = s.estVideo ? s.titre : `${s.num} ${s.nom}`;
+  if (media.src !== new URL(s.fichier, location).href) media.src = s.fichier;
+  media.currentTime = 0;
+  media.playbackRate = +reglages.vitesse;
+  media.volume = reglages.volume;
+  media.muted = reglages.muet;
+  media.loop = reglages.boucle;
+  if (s.estVideo) {
+    s.id ||= s.fichier;
+    if (![...video.textTracks].some(p => p.label === s.id)) {
+      const piste = video.addTextTrack("subtitles", s.id);
+      for (const [a, b, texte] of s.soustitres) piste.addCue(new VTTCue(a, b, texte));
+    }
+    soustitrer();
+    $("paroles").hidden = true;
+    image = null;
+  } else {
+    image = preparer(s);
+    if (!image && s.objet) analyser(s).then(() => { if (courant === s) { image = preparer(s); rafraichir(); } })
+      .catch(() => { $("lieu").textContent = "Spectre impossible pour ce fichier"; });
+  }
+  $("infos").hidden = false;
+  $("l-code").hidden = !s.banque;
+  const valeurs = { nom: (s.relatif || s.fichier).split("/").pop(), chemin: s.relatif || cheminComplet(s.fichier), code: s.banque ? `s("${s.banque[0]}").n(${s.banque[1]})` : "" };
+  for (const [cle, valeur] of Object.entries(valeurs)) $("l-" + cle).querySelector("code").textContent = valeur;
+  if (!s.objet) history.replaceState(null, "", "#" + s.fichier);
+  rafraichir();
+  if (lire) media.play();
+}
+
+const visibles = () => liste.filter(s => !s.bouton.hidden);
+function voisin(pas, lire = true) {
+  const v = visibles(), i = v.indexOf(courant);
+  const s = v[i < 0 ? 0 : i + pas];
+  if (s) choisir(s, lire);
+}
+function basculer() { if (!courant) return voisin(0); media.paused ? media.play() : media.pause(); }
+function regler(cle, valeur) {
+  reglages[cle] = valeur;
+  localStorage.setItem("samples", JSON.stringify(reglages));
+  for (const m of [son, video]) { m.volume = reglages.volume; m.loop = reglages.boucle; m.playbackRate = +reglages.vitesse; m.muted = reglages.muet; }
+  $("muet").querySelector("use").setAttribute("href", reglages.muet ? "#i-muet" : "#i-volume");
+  for (const c of ["boucle", "enchainer", "soustitres", "muet"]) $(c).setAttribute("aria-pressed", reglages[c]);
+  if (courant?.estVideo) soustitrer();
+}
+
+for (const m of [son, video]) {
+  m.onplay = animer;
+  m.onpause = m.ontimeupdate = m.onloadedmetadata = rafraichir;
+  m.onended = () => { if (reglages.enchainer) voisin(1); };
+}
+$("ouvrir").onclick = () => $("dossier").click();
+$("dossier").onchange = e => { charger(e.target.files); e.target.value = ""; };
+$("jouer").onclick = basculer;
+video.onclick = basculer;
+$("precedent").onclick = () => voisin(-1);
+$("suivant").onclick = () => voisin(1);
+for (const c of ["boucle", "enchainer", "soustitres", "muet"]) $(c).onclick = () => regler(c, !reglages[c]);
+$("vitesse").onchange = e => regler("vitesse", +e.target.value);
+$("volume").oninput = e => regler("volume", +e.target.value);
+for (const bouton of document.querySelectorAll("[data-copie]")) bouton.onclick = () => {
+  navigator.clipboard.writeText(bouton.previousElementSibling.textContent);
+  const u = bouton.querySelector("use");
+  u.setAttribute("href", "#i-ok");
+  setTimeout(() => u.setAttribute("href", "#i-copier"), 1200);
+};
+$("plein").onclick = () => document.fullscreenElement ? document.exitFullscreen() : $("scene").requestFullscreen();
+$("position").oninput = e => { if (courant) { media.currentTime = e.target.value / 1000 * (courant.duree || media.duration || 0); rafraichir(); } };
+toile.onclick = e => { if (!image) return; son.currentTime = e.offsetX / toile.clientWidth * courant.duree; son.play(); };
+$("filtre").oninput = e => {
+  const net = t => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(), q = net(e.target.value);
+  for (const s of liste) s.bouton.hidden = !net(`${s.nom} ${s.texte || ""}`).includes(q);
+  for (const d of document.querySelectorAll("#arbre details")) {
+    const reste = d.querySelector(".son:not([hidden])");
+    d.hidden = !reste;
+    if (q && reste) d.open = true;
+  }
+};
+// SECTION: buzzer
+const TOUCHES = [..."1234567890"].map(c => ["Digit" + c, c])
+  .concat([..."QWERTYUIOP"].map((c, i) => ["Key" + c, "AZERTYUIOP"[i]]))
+  .concat(["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon"].map((c, i) => [c, "QSDFGHJKLM"[i]]))
+  .concat([..."ZXCVBN"].map((c, i) => ["Key" + c, "WXCVBN"[i]]));
+let pads = [], hauteur = 0;
+const cheminBuzzer = (t, sorte) => [...(t.langue ? [t.langue] : []), t, sorte];
+function filBuzzer(t, sorte) {
+  const complet = cheminBuzzer(t, sorte);
+  filAriane(complet.slice(0, complet.length - hauteur), null,
+    cible => { $("cherche-pad").value = ""; hauteur = complet.length - cible.length; garnir(); },
+    () => { if (hauteur < complet.length) { hauteur++; garnir(); } });
+}
+function cartes(t, sorte) {
+  const complet = cheminBuzzer(t, sorte), chemin = complet.slice(0, complet.length - hauteur);
+  return contenu(chemin).dossiers.filter(([n]) => n !== "vidéo" && n !== "complet").map(([n, total]) => element("button", {
+    className: "carte",
+    onclick: () => {
+      if (typeof n !== "string") { regler("titre", TITRES.indexOf(n)); hauteur = 1; }
+      else if (LANGUES.has(n) && !chemin.length) { regler("titre", TITRES.findIndex(u => u.langue === n)); hauteur = 2; }
+      else { regler("sorte", n); hauteur = 0; }
+      garnir(); fermer();
+    },
+  }, icone(iconeDossier(n)), element("span", { textContent: nomDe(n) }), element("small", { textContent: `${total} fichier${total > 1 ? "s" : ""}` })));
+}
+function arreter(sauf) {
+  for (const p of pads) if (p !== sauf) { p.audio.pause(); p.bouton.classList.remove("joue"); }
+}
+function frapper(p) {
+  if (reglages.solo) arreter(p);
+  p.audio.currentTime = 0;
+  p.audio.volume = reglages.volume;
+  p.audio.muted = reglages.muet;
+  p.bouton.classList.add("joue");
+  p.audio.play();
+}
+function garnir() {
+  arreter();
+  const t = TITRES[reglages.titre] || TITRES[0];
+  const sortes = Object.keys(t.sons).filter(c => c !== "complet");
+  const sorte = sortes.includes(reglages.sorte) ? reglages.sorte : sortes[0];
+  $("sortes").replaceChildren(...sortes.map(c => element("button", {
+    ariaPressed: c === sorte, onclick: () => { $("cherche-pad").value = ""; regler("sorte", c); hauteur = 0; garnir(); },
+  }, icone(["phrases", "mots"].includes(c) ? c : "dossier"), c[0].toUpperCase() + c.slice(1))));
+  // NOTE: une recherche porte sur les phrases et les mots de tous les titres
+  const simple = v => v.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(), q = simple($("cherche-pad").value.trim());
+  const trouves = q && TITRES.flatMap(u => Object.entries(u.sons).filter(([c]) => c !== "complet").flatMap(([, sons]) => sons))
+    .filter(s => simple(s.nom).includes(q)).slice(0, 200);
+  pads = (q ? trouves : t.sons[sorte] || []).map((s, i) => {
+    const touche = TOUCHES[i];
+    const bouton = element("button", { className: "pad" }, ...(touche ? [element("kbd", { textContent: touche[1] })] : []), iconeSon(s), s.nom);
+    bouton.style.setProperty("--h", ((s.ligne ?? i) * 47 + 200) % 360);
+    const p = { bouton, audio: new Audio(s.fichier), code: touche?.[0] };
+    p.audio.preload = "auto";
+    p.audio.onended = () => bouton.classList.remove("joue");
+    bouton.onpointerdown = e => { if (e.button === 0) frapper(p); };
+    bouton.onclick = e => { if (!e.detail) frapper(p); };
+    return p;
+  });
+  if (hauteur && !q) pads = [];
+  $("pads").replaceChildren(...(hauteur && !q ? cartes(t, sorte) : pads.map(p => p.bouton)));
+  if (q && !pads.length) $("pads").append(element("p", { textContent: "Aucun son trouvé" }));
+  if (reglages.vue === "buzzer") filBuzzer(t, sorte);
+  $("solo").setAttribute("aria-pressed", reglages.solo);
+}
+function montrer(vue) {
+  regler("vue", vue);
+  media.pause();
+  arreter();
+  $("vue-lecteur").hidden = vue !== "lecteur";
+  $("buzzer").hidden = vue !== "buzzer";
+  if (vue === "buzzer") garnir();
+  else if (dossier) filAriane(dossier);
+  else if (courant) filAriane(cheminDe(courant), courant.estVideo ? "vidéo" : courant.num ? `n° ${courant.num}` : courant.nom);
+  for (const b of document.querySelectorAll("[data-vue]")) b.setAttribute("aria-pressed", b.dataset.vue === vue);
+}
+// SECTION: saisie prédictive du titre
+const net = t => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+let choisi = 0;
+function proposer(q) {
+  const mots = net(q).split(/\s+/);
+  const trouves = TITRES.map((t, i) => [libelle(t), i]).filter(([nom]) => mots.every(m => net(nom).includes(m)));
+  choisi = Math.max(0, Math.min(choisi, trouves.length - 1));
+  $("propositions").replaceChildren(...trouves.map(([nom, i], k) => {
+    const li = element("li", { role: "option", ariaSelected: k === choisi, textContent: nom });
+    li.dataset.titre = i;
+    // NOTE: pointerdown, sinon le champ perd le focus avant le clic
+    li.onpointerdown = e => { e.preventDefault(); prendre(i); };
+    return li;
+  }));
+  $("propositions").hidden = !trouves.length;
+  $("titres").setAttribute("aria-expanded", trouves.length > 0);
+  $("propositions").children[choisi]?.scrollIntoView({ block: "nearest" });
+}
+function fermer() {
+  $("propositions").hidden = true;
+  $("titres").setAttribute("aria-expanded", "false");
+  $("titres").value = libelle(TITRES[reglages.titre] || TITRES[0]);
+}
+function prendre(i) { $("cherche-pad").value = ""; regler("titre", i); hauteur = 0; garnir(); $("titres").blur(); fermer(); }
+$("titres").onfocus = e => { choisi = reglages.titre; e.target.select(); proposer(""); };
+$("titres").oninput = e => { choisi = 0; proposer(e.target.value); };
+$("titres").onblur = fermer;
+$("titres").onkeydown = e => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { choisi += e.key === "ArrowDown" ? 1 : -1; proposer($("titres").value === libelle(TITRES[reglages.titre] || TITRES[0]) ? "" : $("titres").value); }
+  else if (e.key === "Enter") { const li = $("propositions").children[choisi]; if (li) prendre(+li.dataset.titre); }
+  else if (e.key === "Escape") $("titres").blur();
+  else return;
+  e.preventDefault();
+};
+fermer();
+for (const b of document.querySelectorAll("[data-vue]")) b.onclick = () => montrer(b.dataset.vue);
+$("solo").onclick = () => { regler("solo", !reglages.solo); garnir(); };
+$("stop").onclick = () => arreter();
+$("cherche-pad").oninput = garnir;
+$("cherche-pad").onkeydown = e => {
+  if (e.key === "Escape") { e.target.value = ""; garnir(); e.target.blur(); }
+  else if (e.key === "Enter") e.target.blur();
+};
+garnir();
+
+// SECTION: dossiers ouverts et position de la liste, retrouvés au rechargement
+const arbre = $("arbre");
+const cle = d => (d.parentElement === arbre ? "" : cle(d.parentElement) + "/") + d.firstElementChild.childNodes[1].textContent;
+const dossiers = () => [...arbre.querySelectorAll("details")];
+if (reglages.ouverts) for (const d of dossiers()) d.open = reglages.ouverts.includes(cle(d));
+const defilement = reglages.defilement || 0;
+$("replier").onclick = () => {
+  const ouvrir = !dossiers().some(d => d.open);
+  for (const d of dossiers()) d.open = ouvrir;
+};
+montrer(reglages.vue);
+// NOTE: la liste doit être visible pour défiler, et une recherche ne doit rien enregistrer
+new ResizeObserver((_, veille) => {
+  if (!arbre.clientHeight) return;
+  veille.disconnect();
+  arbre.scrollTop = defilement;
+  arbre.addEventListener("scroll", () => { if (!$("filtre").value) regler("defilement", arbre.scrollTop); });
+  arbre.addEventListener("toggle", () => { if (!$("filtre").value) regler("ouverts", dossiers().filter(d => d.open).map(cle)); }, true);
+}).observe(arbre);
+
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (reglages.vue === "buzzer") {
+    if (e.target.matches("input, select")) return;
+    if (e.key === "/") { e.preventDefault(); $("cherche-pad").focus(); return; }
+    if (e.key === "Backspace") { e.preventDefault(); $("lieu").querySelector("button:not(:disabled)[title]")?.click(); return; }
+    if (hauteur && !$("cherche-pad").value) return;
+    const p = pads.find(p => p.code === e.code);
+    if (p && !e.repeat) { e.preventDefault(); frapper(p); }
+    else if (e.key === "Escape" || e.key === " ") { e.preventDefault(); arreter(); }
+    return;
+  }
+  const saisie = e.target.matches("input, select");
+  if (saisie && !(e.target.id === "filtre" && ["ArrowUp", "ArrowDown", "Enter", "Escape"].includes(e.key))) return;
+  if (!saisie && e.key === "Backspace") { e.preventDefault(); remonter(); return; }
+  if (dossier && !saisie && e.key !== "/") return;
+  const action = {
+    " ": basculer, ArrowUp: () => voisin(-1), ArrowDown: () => voisin(1), Enter: saisie ? () => voisin(0) : null,
+    ArrowLeft: () => media.currentTime -= 1, ArrowRight: () => media.currentTime += 1,
+    b: () => $("boucle").click(), e: () => $("enchainer").click(), s: () => $("soustitres").click(), f: () => courant?.estVideo && $("plein").click(), m: () => $("muet").click(),
+    "/": () => $("filtre").focus(), Escape: () => e.target.blur(),
+  }[e.key];
+  if (action) { e.preventDefault(); action(); }
+});
+new ResizeObserver(tracer).observe(toile);
+$("volume").value = reglages.volume;
+$("vitesse").value = reglages.vitesse;
+regler("volume", reglages.volume);
+const depart = liste.find(s => s.fichier === decodeURI(location.hash.slice(1))) || liste.find(s => s.sorte === "complet");
+if (depart) choisir(depart, false);
+</script>
+</body>
+</html>
