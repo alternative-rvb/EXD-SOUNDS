@@ -1,0 +1,521 @@
+{
+ "lignes": [
+  "Lané la sanzé mwin osi mi sanz",
+  "Oté mi sanz",
+  "Arèt di talèr zordi mèm mi avans",
+  "Oté mi avans",
+  "Bon matin mi lèv mon kartié dann mon zyé",
+  "Dann mon zyé",
+  "Mon rèv dann mon sak mi arèt pa marsé",
+  "Mi arèt pa",
+  "Nouvo lané dé pyé atèr",
+  "Dé pyé atèr",
+  "Mwins kozé plis travay",
+  "Plis travay",
+  "Yèr mwin la tonbé zordi mwin la lévé",
+  "Mwin la lévé",
+  "Sak mi vé mi sar rod ali",
+  "Mi sar rod ali"
+ ],
+ "mots": [
+  {
+   "ligne": 0,
+   "mot": "Lané",
+   "debut": 0.8,
+   "fin": 2.04
+  },
+  {
+   "ligne": 0,
+   "mot": "la",
+   "debut": 2.04,
+   "fin": 2.42
+  },
+  {
+   "ligne": 0,
+   "mot": "sanzé",
+   "debut": 2.42,
+   "fin": 3.541
+  },
+  {
+   "ligne": 0,
+   "mot": "mwin",
+   "debut": 3.541,
+   "fin": 4.081
+  },
+  {
+   "ligne": 0,
+   "mot": "osi",
+   "debut": 4.081,
+   "fin": 4.961
+  },
+  {
+   "ligne": 0,
+   "mot": "mi",
+   "debut": 4.961,
+   "fin": 5.181
+  },
+  {
+   "ligne": 0,
+   "mot": "sanz",
+   "debut": 5.181,
+   "fin": 7.59
+  },
+  {
+   "ligne": 1,
+   "mot": "Oté",
+   "debut": 8.861,
+   "fin": 10.061
+  },
+  {
+   "ligne": 1,
+   "mot": "mi",
+   "debut": 10.061,
+   "fin": 10.462
+  },
+  {
+   "ligne": 1,
+   "mot": "sanz",
+   "debut": 10.462,
+   "fin": 14.3,
+   "douteux": true
+  },
+  {
+   "ligne": 2,
+   "mot": "Arèt",
+   "debut": 17.503,
+   "fin": 18.163
+  },
+  {
+   "ligne": 2,
+   "mot": "di",
+   "debut": 18.163,
+   "fin": 18.563
+  },
+  {
+   "ligne": 2,
+   "mot": "talèr",
+   "debut": 18.563,
+   "fin": 19.763
+  },
+  {
+   "ligne": 2,
+   "mot": "zordi",
+   "debut": 19.763,
+   "fin": 20.543
+  },
+  {
+   "ligne": 2,
+   "mot": "mèm",
+   "debut": 20.543,
+   "fin": 21.343
+  },
+  {
+   "ligne": 2,
+   "mot": "mi",
+   "debut": 21.343,
+   "fin": 21.883
+  },
+  {
+   "ligne": 2,
+   "mot": "avans",
+   "debut": 21.883,
+   "fin": 24.2
+  },
+  {
+   "ligne": 3,
+   "mot": "Oté",
+   "debut": 25.644,
+   "fin": 26.444,
+   "douteux": true
+  },
+  {
+   "ligne": 3,
+   "mot": "mi",
+   "debut": 26.444,
+   "fin": 26.984
+  },
+  {
+   "ligne": 3,
+   "mot": "avans",
+   "debut": 26.984,
+   "fin": 29.78,
+   "douteux": true
+  },
+  {
+   "ligne": 4,
+   "mot": "Bon",
+   "debut": 30.945,
+   "fin": 31.725
+  },
+  {
+   "ligne": 4,
+   "mot": "matin",
+   "debut": 31.725,
+   "fin": 32.505
+  },
+  {
+   "ligne": 4,
+   "mot": "mi",
+   "debut": 32.505,
+   "fin": 32.905
+  },
+  {
+   "ligne": 4,
+   "mot": "lèv",
+   "debut": 32.905,
+   "fin": 33.685
+  },
+  {
+   "ligne": 4,
+   "mot": "mon",
+   "debut": 33.685,
+   "fin": 34.065
+  },
+  {
+   "ligne": 4,
+   "mot": "kartié",
+   "debut": 34.065,
+   "fin": 35.285
+  },
+  {
+   "ligne": 4,
+   "mot": "dann",
+   "debut": 35.285,
+   "fin": 35.685
+  },
+  {
+   "ligne": 4,
+   "mot": "mon",
+   "debut": 35.685,
+   "fin": 36.025
+  },
+  {
+   "ligne": 4,
+   "mot": "zyé",
+   "debut": 36.025,
+   "fin": 37.98
+  },
+  {
+   "ligne": 5,
+   "mot": "Dann",
+   "debut": 39.486,
+   "fin": 40.386,
+   "douteux": true
+  },
+  {
+   "ligne": 5,
+   "mot": "mon",
+   "debut": 40.386,
+   "fin": 41.266,
+   "douteux": true
+  },
+  {
+   "ligne": 5,
+   "mot": "zyé",
+   "debut": 41.266,
+   "fin": 45.13
+  },
+  {
+   "ligne": 6,
+   "mot": "Mon",
+   "debut": 48.347,
+   "fin": 48.767
+  },
+  {
+   "ligne": 6,
+   "mot": "rèv",
+   "debut": 48.767,
+   "fin": 49.147
+  },
+  {
+   "ligne": 6,
+   "mot": "dann",
+   "debut": 49.147,
+   "fin": 49.547
+  },
+  {
+   "ligne": 6,
+   "mot": "mon",
+   "debut": 49.547,
+   "fin": 49.927
+  },
+  {
+   "ligne": 6,
+   "mot": "sak",
+   "debut": 49.927,
+   "fin": 50.747
+  },
+  {
+   "ligne": 6,
+   "mot": "mi",
+   "debut": 50.747,
+   "fin": 51.227
+  },
+  {
+   "ligne": 6,
+   "mot": "arèt",
+   "debut": 51.227,
+   "fin": 52.22
+  },
+  {
+   "ligne": 6,
+   "mot": "pa",
+   "debut": 52.328,
+   "fin": 52.728
+  },
+  {
+   "ligne": 6,
+   "mot": "marsé",
+   "debut": 52.728,
+   "fin": 55.04
+  },
+  {
+   "ligne": 7,
+   "mot": "Mi",
+   "debut": 56.348,
+   "fin": 56.868
+  },
+  {
+   "ligne": 7,
+   "mot": "arèt",
+   "debut": 56.868,
+   "fin": 57.668,
+   "douteux": true
+  },
+  {
+   "ligne": 7,
+   "mot": "pa",
+   "debut": 57.668,
+   "fin": 59.7,
+   "douteux": true
+  },
+  {
+   "ligne": 8,
+   "mot": "Nouvo",
+   "debut": 61.249,
+   "fin": 62.529
+  },
+  {
+   "ligne": 8,
+   "mot": "lané",
+   "debut": 62.529,
+   "fin": 63.669
+  },
+  {
+   "ligne": 8,
+   "mot": "dé",
+   "debut": 63.669,
+   "fin": 64.049
+  },
+  {
+   "ligne": 8,
+   "mot": "pyé",
+   "debut": 64.049,
+   "fin": 64.629
+  },
+  {
+   "ligne": 8,
+   "mot": "atèr",
+   "debut": 64.629,
+   "fin": 67.35
+  },
+  {
+   "ligne": 9,
+   "mot": "Dé",
+   "debut": 68.49,
+   "fin": 69.43,
+   "douteux": true
+  },
+  {
+   "ligne": 9,
+   "mot": "pyé",
+   "debut": 69.43,
+   "fin": 70.03,
+   "douteux": true
+  },
+  {
+   "ligne": 9,
+   "mot": "atèr",
+   "debut": 70.03,
+   "fin": 74.16,
+   "douteux": true
+  },
+  {
+   "ligne": 10,
+   "mot": "Mwins",
+   "debut": 74.571,
+   "fin": 74.79,
+   "douteux": true
+  },
+  {
+   "ligne": 10,
+   "mot": "kozé",
+   "debut": 74.851,
+   "fin": 75.271
+  },
+  {
+   "ligne": 10,
+   "mot": "plis",
+   "debut": 75.271,
+   "fin": 75.551
+  },
+  {
+   "ligne": 10,
+   "mot": "travay",
+   "debut": 75.551,
+   "fin": 76.09,
+   "douteux": true
+  },
+  {
+   "ligne": 11,
+   "mot": "Plis",
+   "debut": 76.211,
+   "fin": 76.471
+  },
+  {
+   "ligne": 11,
+   "mot": "travay",
+   "debut": 76.471,
+   "fin": 76.99
+  },
+  {
+   "ligne": 12,
+   "mot": "Yèr",
+   "debut": 77.791,
+   "fin": 78.271
+  },
+  {
+   "ligne": 12,
+   "mot": "mwin",
+   "debut": 78.271,
+   "fin": 78.631
+  },
+  {
+   "ligne": 12,
+   "mot": "la",
+   "debut": 78.631,
+   "fin": 79.032
+  },
+  {
+   "ligne": 12,
+   "mot": "tonbé",
+   "debut": 79.032,
+   "fin": 80.232
+  },
+  {
+   "ligne": 12,
+   "mot": "zordi",
+   "debut": 80.232,
+   "fin": 81.072
+  },
+  {
+   "ligne": 12,
+   "mot": "mwin",
+   "debut": 81.072,
+   "fin": 81.892
+  },
+  {
+   "ligne": 12,
+   "mot": "la",
+   "debut": 81.892,
+   "fin": 82.312
+  },
+  {
+   "ligne": 12,
+   "mot": "lévé",
+   "debut": 82.312,
+   "fin": 84.64
+  },
+  {
+   "ligne": 13,
+   "mot": "Mwin",
+   "debut": 85.012,
+   "fin": 85.472,
+   "douteux": true
+  },
+  {
+   "ligne": 13,
+   "mot": "la",
+   "debut": 85.472,
+   "fin": 85.913,
+   "douteux": true
+  },
+  {
+   "ligne": 13,
+   "mot": "lévé",
+   "debut": 85.913,
+   "fin": 88.43,
+   "douteux": true
+  },
+  {
+   "ligne": 14,
+   "mot": "Sak",
+   "debut": 89.793,
+   "fin": 90.713
+  },
+  {
+   "ligne": 14,
+   "mot": "mi",
+   "debut": 90.713,
+   "fin": 91.073
+  },
+  {
+   "ligne": 14,
+   "mot": "vé",
+   "debut": 91.073,
+   "fin": 91.513
+  },
+  {
+   "ligne": 14,
+   "mot": "mi",
+   "debut": 91.513,
+   "fin": 92.293
+  },
+  {
+   "ligne": 14,
+   "mot": "sar",
+   "debut": 92.293,
+   "fin": 92.734
+  },
+  {
+   "ligne": 14,
+   "mot": "rod",
+   "debut": 92.734,
+   "fin": 93.454
+  },
+  {
+   "ligne": 14,
+   "mot": "ali",
+   "debut": 93.454,
+   "fin": 95.98
+  },
+  {
+   "ligne": 15,
+   "mot": "Mi",
+   "debut": 97.294,
+   "fin": 97.794
+  },
+  {
+   "ligne": 15,
+   "mot": "sar",
+   "debut": 97.794,
+   "fin": 98.334,
+   "douteux": true
+  },
+  {
+   "ligne": 15,
+   "mot": "rod",
+   "debut": 98.334,
+   "fin": 98.914,
+   "douteux": true
+  },
+  {
+   "ligne": 15,
+   "mot": "ali",
+   "debut": 98.914,
+   "fin": 103.29,
+   "douteux": true
+  }
+ ],
+ "source": "de-pye-ater-v2.mp3"
+}

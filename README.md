@@ -21,6 +21,7 @@ Les noms des banques sont dans [strudel.json](strudel.json): `langue_titre_compl
 | Langue | Titre | Phrases | Mots |
 | --- | --- | --- | --- |
 | Créole réunionnais | [de-pye-ater](rcf/de-pye-ater) | 30 | 149 |
+| Créole réunionnais | [de-pye-ater-v2](rcf/de-pye-ater-v2) | 16 | 80 |
 | Portugais du Brésil | [menos-papo-mais-acao-v1](pt/menos-papo-mais-acao-v1) | 8 | 42 |
 | Portugais du Brésil | [menos-papo-mais-acao-v2](pt/menos-papo-mais-acao-v2) | 12 | 66 |
 | Portugais du Brésil | [sonho-na-mochila](pt/sonho-na-mochila) | 16 | 84 |
